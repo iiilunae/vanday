@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>With You Once More • 13 Cycles</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0614;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .pixel-font-en {
+      font-family: 'Press Start 2P', monospace;
+    }
+    .chronicle-title {
+      font-family: 'Cinzel', serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .pixel-box {
+      background: rgba(16, 10, 30, 0.92);
+      border: 2px solid #f472b6;
+      box-shadow:
+        0 0 0 2px #140b24,
+        0 0 25px rgba(244, 114, 182, 0.25),
+        inset 0 0 18px rgba(251, 191, 36, 0.08);
+      border-radius: 12px;
+      backdrop-filter: blur(8px);
+    }
+    .pixel-btn {
+      background: linear-gradient(180deg, #ec4899 0%, #be185d 100%);
+      border: 2px solid #fbcfe8;
+      box-shadow: 0 4px 0 #831843, 0 0 15px rgba(236, 72, 153, 0.4);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .pixel-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #831843;
+    }
+    .pixel-btn-gold {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      border: 2px solid #fef3c7;
+      box-shadow: 0 4px 0 #78350f, 0 0 15px rgba(245, 158, 11, 0.4);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .pixel-btn-gold:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #78350f;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(20, 10, 36, 0.6);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #f472b6;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="relative w-full h-full text-white">
+
+  <!-- Main Pixel Art Game & Cutscene Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Top HUD -->
+  <div id="hud-overlay" class="hidden fixed top-0 left-0 right-0 z-20 p-3 sm:p-4 flex items-center justify-between pointer-events-none">
+    <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto">
+      <div class="pixel-box px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2">
+        <span class="text-amber-300 text-xs sm:text-sm font-bold">Cycle</span>
+        <span id="hud-stage" class="pixel-font-en text-xs sm:text-sm text-pink-300">1 / 13</span>
+      </div>
+      <div id="hud-stage-name" class="hidden md:block pixel-box px-3 py-1.5 text-xs text-purple-200 font-semibold">
+        The First Blossom
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto">
+      <div class="pixel-box px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2">
+        <span class="text-xs sm:text-sm text-amber-200 font-semibold">Fragments:</span>
+        <span id="hud-shards" class="pixel-font-en text-xs sm:text-sm text-amber-300">0/3</span>
+      </div>
+
+      <button id="btn-audio-toggle" title="Toggle Music" class="pixel-box p-2 sm:p-2.5 text-pink-200 hover:text-white active:scale-95 transition">
+        <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+        <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+        </svg>
+      </button>
+
+      <button id="btn-stage-select" title="Cycle Select" class="pixel-box p-2 sm:p-2.5 text-amber-200 hover:text-white active:scale-95 transition text-xs font-bold">
+        Cycles
+      </button>
+    </div>
+  </div>
+
+  <!-- Trailer Top Controls -->
+  <div id="trailer-hud" class="fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
+    <div class="pixel-box px-3.5 py-1.5 rounded-full flex items-center gap-2 pointer-events-auto">
+      <span class="w-2 h-2 rounded-full bg-pink-400 animate-pulse"></span>
+      <span id="trailer-act-label" class="text-[11px] sm:text-xs font-bold tracking-wider text-amber-200 uppercase">
+        Prologue • Trailer
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <button id="btn-trailer-audio" title="Toggle Sound" class="pixel-box p-2 rounded-full text-pink-200 hover:text-white cursor-pointer transition">
+        <svg id="tr-icon-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+        <svg id="tr-icon-off" class="w-4 h-4 hidden text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+        </svg>
+      </button>
+
+      <button id="btn-skip-trailer" class="pixel-box px-3.5 py-1.5 rounded-full text-xs font-bold text-pink-200 hover:text-white cursor-pointer transition">
+        Skip to Countdown ⏭
+      </button>
+    </div>
+  </div>
+
+  <!-- Initial Trailer Gate Overlay -->
+  <div id="intro-gate" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#06030c]/88 backdrop-blur-md">
+    <div class="pixel-box max-w-md w-full p-7 rounded-2xl text-center flex flex-col items-center gap-4">
+      <div class="text-xs tracking-[0.25em] uppercase text-pink-300 font-bold">✦ 13 Cycles Chronicle ✦</div>
+      <h1 class="chronicle-title text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-amber-200 to-pink-300">
+        With You Once More
+      </h1>
+      <p class="text-xs sm:text-sm text-purple-200/90 leading-relaxed">
+        A quiet oath etched in starlight. Watch the trailer before the shattered seal opens on December 20.
+      </p>
+      <button id="btn-play-trailer" class="pixel-btn px-7 py-3 rounded-xl text-sm sm:text-base font-extrabold text-white cursor-pointer mt-1">
+        ▶ Watch Trailer
+      </button>
+    </div>
+  </div>
+
+  <!-- Cinematic Subtitle Bar (During Trailer Acts 1-3) -->
+  <div id="subtitle-bar" class="hidden fixed bottom-10 left-0 right-0 z-30 px-4 flex flex-col items-center pointer-events-none">
+    <div class="pixel-box max-w-2xl w-full px-5 py-3.5 rounded-xl text-center">
+      <p id="subtitle-text" class="chronicle-title text-sm sm:text-lg text-amber-100 tracking-wide leading-relaxed"></p>
+      <div class="w-full h-1 bg-purple-950/90 rounded-full mt-3 overflow-hidden">
+        <div id="trailer-progress-fill" class="h-full bg-gradient-to-r from-pink-400 via-amber-300 to-pink-400 w-0"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Finale Overlay: Shattered Pieces + Countdown to Dec 20 -->
+  <div id="finale-overlay" class="hidden fixed inset-0 z-30 flex flex-col items-center justify-between py-16 px-4 pointer-events-none">
+    <div class="text-center mt-2">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-300/40 text-amber-200 text-[11px] font-bold tracking-widest uppercase mb-2">
+        <span>✦</span>
+        <span id="seal-status-badge">The Seal Is Fractured</span>
+        <span>✦</span>
+      </div>
+      <h2 class="chronicle-title text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-pink-200 to-amber-300 drop-shadow">
+        With You Once More
+      </h2>
+    </div>
+
+    <div class="pixel-box max-w-lg w-full p-5 sm:p-6 rounded-2xl text-center flex flex-col items-center gap-4 pointer-events-auto">
+      <div id="countdown-section" class="w-full flex flex-col items-center gap-2.5">
+        <p class="text-xs text-pink-200/90 font-semibold tracking-wide">
+          The shattered fragments converge on <span class="text-amber-300 font-bold">December 20</span>
+        </p>
+        <div class="grid grid-cols-4 gap-2 sm:gap-3 w-full max-w-sm">
+          <div class="bg-[#160b29]/90 border border-pink-400/30 rounded-lg py-2 px-1">
+            <div id="cd-days" class="pixel-font-en text-base sm:text-xl text-amber-300">00</div>
+            <div class="text-[10px] text-purple-300 mt-1 uppercase tracking-wider">Days</div>
+          </div>
+          <div class="bg-[#160b29]/90 border border-pink-400/30 rounded-lg py-2 px-1">
+            <div id="cd-hours" class="pixel-font-en text-base sm:text-xl text-pink-300">00</div>
+            <div class="text-[10px] text-purple-300 mt-1 uppercase tracking-wider">Hours</div>
+          </div>
+          <div class="bg-[#160b29]/90 border border-pink-400/30 rounded-lg py-2 px-1">
+            <div id="cd-mins" class="pixel-font-en text-base sm:text-xl text-pink-300">00</div>
+            <div class="text-[10px] text-purple-300 mt-1 uppercase tracking-wider">Mins</div>
+          </div>
+          <div class="bg-[#160b29]/90 border border-pink-400/30 rounded-lg py-2 px-1">
+            <div id="cd-secs" class="pixel-font-en text-base sm:text-xl text-amber-200">00</div>
+            <div class="text-[10px] text-purple-300 mt-1 uppercase tracking-wider">Secs</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="unlocked-section" class="hidden w-full flex flex-col items-center gap-3">
+        <p class="text-xs sm:text-sm text-amber-200 font-semibold">
+          The fragments have mended. The 13 Cycles await you.
+        </p>
+        <button id="btn-enter-chronicle" class="pixel-btn-gold inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl text-sm sm:text-base font-extrabold text-white cursor-pointer">
+          ✦ Enter the Chronicle ➔
+        </button>
+      </div>
+
+      <div class="flex items-center justify-center gap-4 pt-1 border-t border-pink-400/20 w-full">
+        <button id="btn-replay-trailer" class="text-xs text-purple-300 hover:text-white underline cursor-pointer">
+          ↺ Replay Trailer
+        </button>
+        <span id="locked-hint" class="text-[11px] text-pink-300/75">
+          Tap the floating shards above ✨
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title Screen Overlay -->
+  <div id="title-screen" class="hidden fixed inset-0 z-30 flex flex-col items-center justify-center p-4 bg-gradient-to-b from-[#0b0616]/75 via-[#180c2e]/65 to-[#0b0616]/85">
+    <div class="pixel-box max-w-lg w-full p-6 sm:p-8 text-center flex flex-col items-center gap-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-200 text-xs font-semibold tracking-wider">
+        <span>✦</span>
+        <span>A Chronicle Across 13 Cycles</span>
+        <span>✦</span>
+      </div>
+
+      <h1 class="chronicle-title text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-amber-200 to-pink-300 drop-shadow">
+        With You Once More
+      </h1>
+
+      <p class="text-xs sm:text-sm text-pink-100/90 leading-relaxed max-w-md">
+        Thirteen cycles inscribed beneath silent constellations. Gather the lost fragments of memory, and let us pen the final stroke of this birthday chronicle together.
+      </p>
+
+      <div class="text-xs sm:text-sm text-purple-200 bg-purple-950/70 px-4 py-1.5 rounded border border-purple-400/30">
+        Dedicated to: <span id="display-recipient" class="text-amber-300 font-extrabold">Companion of Every Era</span> 🌟
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full mt-2">
+        <button id="btn-start-game" class="pixel-btn w-full sm:w-auto px-7 py-3 rounded-lg text-white font-extrabold text-sm sm:text-base tracking-wide cursor-pointer">
+          ▶ Begin Chronicle
+        </button>
+      </div>
+
+      <p class="text-[11px] text-purple-300/80 mt-1">
+        Controls: Arrow Keys or A/D to Move • Space/W/Up to Jump (Double Jump available)
+      </p>
+    </div>
+  </div>
+
+  <!-- Cutscene Overlay -->
+  <div id="cutscene-screen" class="hidden fixed inset-0 z-30 flex flex-col justify-between p-4 sm:p-8 pointer-events-none">
+    <div class="flex items-center justify-between pointer-events-auto">
+      <div class="pixel-box px-3.5 py-2 flex items-center gap-3">
+        <span id="cutscene-badge" class="text-xs sm:text-sm text-amber-300 font-extrabold">
+          Prologue • Annals of a Quiet Oath
+        </span>
+      </div>
+
+      <button id="btn-skip-cutscene" class="pixel-box px-3 py-1.5 text-xs text-pink-200 hover:text-white cursor-pointer">
+        Skip ⏭
+      </button>
+    </div>
+
+    <div class="w-full max-w-3xl mx-auto pixel-box p-4 sm:p-6 pointer-events-auto mb-2 sm:mb-4">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-pink-400 animate-ping"></span>
+          <span id="cutscene-speaker" class="text-xs sm:text-sm font-extrabold text-pink-300">Chronicle of a Shared Oath</span>
+          <span id="cutscene-beat-tag" class="text-[10px] px-2 py-0.5 rounded bg-pink-500/20 border border-pink-400/40 text-amber-200">Act I • Crossing Paths</span>
+        </div>
+        <span id="cutscene-progress" class="text-xs text-purple-300 pixel-font-en">0 / 13</span>
+      </div>
+
+      <p id="cutscene-text" class="text-sm sm:text-base text-white leading-relaxed min-h-[3.8rem] font-normal">
+      </p>
+
+      <div class="flex items-center justify-between mt-4 pt-3 border-t border-pink-400/20">
+        <span class="text-[11px] text-purple-300">Animated Chronicle • Press Continue when ready</span>
+        <button id="btn-next-cutscene" class="pixel-btn px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-white cursor-pointer">
+          Continue ➔
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Final Birthday Celebration Overlay -->
+  <div id="birthday-screen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#090412]/80 backdrop-blur-sm overflow-y-auto">
+    <div class="pixel-box max-w-xl w-full p-6 sm:p-8 text-center flex flex-col items-center gap-4 my-auto">
+      <div class="text-3xl sm:text-4xl">🎂✨🌸</div>
+      <h2 class="chronicle-title text-xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-pink-200 to-amber-300">
+        Happy Birthday, <span id="bday-recipient-name">Companion</span>!
+      </h2>
+      <p class="text-xs text-pink-300 font-semibold">
+        All 13 Cycles Completed • The Final Stroke Is Penned
+      </p>
+
+      <div class="w-full bg-[#241236]/90 border border-pink-400/40 rounded-lg p-4 sm:p-5 text-left shadow-inner">
+        <p id="bday-final-letter" class="text-sm sm:text-base text-pink-50 leading-relaxed font-normal whitespace-pre-line">
+        </p>
+        <div class="mt-4 text-right text-xs sm:text-sm font-extrabold text-amber-300">
+          — Etched in stone and starlight, <span id="bday-sender-name">Keeper of Our Shared Chronicles</span> ✨
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
+        <button id="btn-replay-all" class="pixel-btn px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-white cursor-pointer">
+          ↺ Replay Chronicle
+        </button>
+        <button id="btn-share-gift-final" class="pixel-btn-gold px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-white cursor-pointer">
+          🔗 Copy Gift Link
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage Select Modal -->
+  <div id="stage-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="pixel-box max-w-lg w-full p-5 sm:p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-pink-400/30 pb-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-pink-200">Select Cycle (1 - 13)</h3>
+        <button id="btn-close-stage-modal" class="text-pink-300 hover:text-white text-sm font-bold px-2 py-1">✕</button>
+      </div>
+      <div id="stage-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5 max-h-64 overflow-y-auto custom-scroll p-1">
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-msg" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pixel-box px-4 py-2 text-xs sm:text-sm font-bold text-amber-200 shadow-lg">
+    Link copied to clipboard!
+  </div>
+
+  <!-- Mobile On-Screen Controls -->
+  <div id="mobile-controls" class="hidden fixed bottom-4 left-0 right-0 z-20 px-4 flex items-center justify-between pointer-events-none md:hidden">
+    <div class="flex items-center gap-3 pointer-events-auto">
+      <button id="ctrl-left" class="pixel-box w-14 h-14 flex items-center justify-center text-xl font-bold text-pink-200 active:bg-pink-600/40">
+        ◀
+      </button>
+      <button id="ctrl-right" class="pixel-box w-14 h-14 flex items-center justify-center text-xl font-bold text-pink-200 active:bg-pink-600/40">
+        ▶
+      </button>
+    </div>
+    <div class="pointer-events-auto">
+      <button id="ctrl-jump" class="pixel-btn w-16 h-16 rounded-full flex items-center justify-center text-sm font-extrabold text-white">
+        JUMP
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================================
+    // 1. DEFAULT STORY & POETIC CHRONICLE MESSAGES (DAN HENG, FLINS & ZHONGLI STYLE)
+    // ============================================================================
+    const DEFAULT_STORY = {
+      recipient: "Companion of Every Era",
+      sender: "Keeper of Our Shared Chronicles",
+      finalLetter:
+        "As autumn leaves settle upon ancient stone and another year turns beneath the quiet stars, I offer you this chronicle of thirteen cycles.\nMountains may erode and rivers may alter their course, yet a bond forged in unspoken trust remains unyielding—like jade preserved across the ages. May your path ahead be tranquil, your resolve steady as bedrock, and your days illuminated by the light you so effortlessly bring to others. Happy Birthday.",
+      cutscenes: [
+        {
+          title: "Prologue • Annals of a Quiet Oath",
+          sceneType: "scene_0_sakura",
+          text: "Beneath drifting blossoms and silent constellations, two travelers walk a path spanning thirteen cycles—gathering fragments of memory too precious to surrender to the passage of time."
+        },
+        {
+          title: "Cycle 1 • Where the Path Converged",
+          sceneType: "scene_1_bridge",
+          text: "Every long journey begins with a single step upon shared ground. From our earliest crossing, a quiet understanding took root—requiring neither grand speeches nor elaborate vows."
+        },
+        {
+          title: "Cycle 2 • Fragments Carved in Jade",
+          sceneType: "scene_2_shard_toss",
+          text: "Time wears away the loudest of monuments, yet small, sincere moments endure like carved jade—passed from hand to hand and kept safe against the mist."
+        },
+        {
+          title: "Cycle 3 • Guiding Light in the Mist",
+          sceneType: "scene_3_star_leap",
+          text: "When the road grows shrouded in fog or uncertainty, a steady companion beside you turns even the most perilous ascent into a calm and measured stride."
+        },
+        {
+          title: "Cycle 4 • Embers & Old Tales",
+          sceneType: "scene_4_campfire",
+          text: "Beside a quiet hearth where embers drift upward into the night, even ordinary conversations carry the warmth and weight of timeless folklore."
+        },
+        {
+          title: "Cycle 5 • Unyielding as Bedrock",
+          sceneType: "scene_5_aurora_climb",
+          text: "Cold winds may sweep across the high ridges, yet true camaraderie stands firm as ancient stone—unshaken by the shifting weather of the world."
+        },
+        {
+          title: "Cycle 6 • Amidst Falling Petals",
+          sceneType: "scene_6_petal_dance",
+          text: "Even a solitary soul accustomed to stillness finds rare serenity when sharing a fleeting moment of levity beneath crimson blossoms."
+        },
+        {
+          title: "Cycle 7 • Reflections on Still Water",
+          sceneType: "scene_7_star_boat",
+          text: "Like a lantern-lit vessel drifting across mirror-still waters at midnight, the quiet hours we have spent in thought remain anchored in my archive of memories."
+        },
+        {
+          title: "Cycle 8 • Lanterns of Silent Wishes",
+          sceneType: "scene_8_lanterns",
+          text: "Each rising lantern carries an unspoken wish into the firmament: that wherever destiny leads your footsteps, peace and clarity shall always follow."
+        },
+        {
+          title: "Cycle 9 • Sands of the Hourglass",
+          sceneType: "scene_9_sand_race",
+          text: "The golden sands flow ceaselessly, measuring eras and seasons alike—yet the camaraderie we share remains unbound by the erosion of the clock."
+        },
+        {
+          title: "Cycle 10 • Above the Sea of Clouds",
+          sceneType: "scene_10_cloud_glide",
+          text: "From high above the drifting clouds, one sees how far the journey has come—and how fortunate it is to witness your spirit ascend year after year."
+        },
+        {
+          title: "Cycle 11 • Across Thirty Million Cycles",
+          sceneType: "scene_11_galaxy_orbit",
+          text: "Were the wheel of time to turn thirty million cycles anew, I would still honor this silent contract of companionship without a moment's hesitation."
+        },
+        {
+          title: "Cycle 12 • Gathering the Starlight",
+          sceneType: "scene_12_star_forge",
+          text: "Twelve cycles have been inscribed into the archives. Now the scattered starlight converges to illuminate the threshold of your new year."
+        },
+        {
+          title: "Cycle 13 • The Final Stroke",
+          sceneType: "scene_13_birthday_party",
+          text: "Let us pen the final stroke of this chronicle together. May fortune, wisdom, and quiet joy accompany you always. Happy Birthday."
+        }
+      ]
+    };
+
+    let storyData = structuredClone(DEFAULT_STORY);
+
+    function mergeStoryData(parsed) {
+      if (!parsed || typeof parsed !== "object") return structuredClone(DEFAULT_STORY);
+      const merged = {
+        recipient: typeof parsed.recipient === "string" && parsed.recipient.trim() ? parsed.recipient : DEFAULT_STORY.recipient,
+        sender: typeof parsed.sender === "string" && parsed.sender.trim() ? parsed.sender : DEFAULT_STORY.sender,
+        finalLetter: typeof parsed.finalLetter === "string" && parsed.finalLetter.trim() ? parsed.finalLetter : DEFAULT_STORY.finalLetter,
+        cutscenes: DEFAULT_STORY.cutscenes.map((def, i) => {
+          const custom = Array.isArray(parsed.cutscenes) ? parsed.cutscenes[i] : null;
+          return {
+            title: def.title,
+            sceneType: def.sceneType,
+            text: custom && typeof custom.text === "string" && custom.text.trim() ? custom.text : def.text
+          };
+        })
+      };
+      return merged;
+    }
+
+    function encodeBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function decodeBase64Utf8(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function loadCustomization() {
+      try {
+        const hash = window.location.hash;
+        if (hash && hash.startsWith("#gift=")) {
+          const encoded = hash.slice(6);
+          let decoded;
+          try {
+            decoded = JSON.parse(decodeBase64Utf8(encoded));
+          } catch (_) {
+            decoded = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+          }
+          if (decoded && decoded.recipient) {
+            storyData = mergeStoryData(decoded);
+            return;
+          }
+        }
+        const saved = localStorage.getItem("cyrene_bday_13_cycles_chronicle_v3");
+        if (saved) {
+          storyData = mergeStoryData(JSON.parse(saved));
+        }
+      } catch (e) {
+        console.warn("Could not load saved customization:", e);
+      }
+    }
+
+    function saveCustomization() {
+      try {
+        localStorage.setItem("cyrene_bday_13_cycles_chronicle_v3", JSON.stringify(storyData));
+        updateDynamicTexts();
+      } catch (e) {
+        console.warn("Could not save customization:", e);
+      }
+    }
+
+    function updateDynamicTexts() {
+      document.getElementById("display-recipient").textContent = storyData.recipient;
+      document.getElementById("bday-recipient-name").textContent = storyData.recipient;
+      document.getElementById("bday-sender-name").textContent = storyData.sender;
+      document.getElementById("bday-final-letter").textContent = storyData.finalLetter;
+    }
+
+    // ============================================================================
+    // 2. RETRO CHIPTUNE / CELESTIAL MUSIC BOX SYNTHESIZER (WEB AUDIO API)
+    // ============================================================================
+    class CelestialAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.bgmTimer = null;
+        this.noteIndex = 0;
+        this.melody = [
+          523.25, 659.25, 783.99, 987.77, 1046.50, 987.77, 783.99, 659.25,
+          440.00, 523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 523.25,
+          349.23, 440.00, 523.25, 659.25, 698.46, 659.25, 523.25, 440.00,
+          392.00, 493.88, 587.33, 783.99, 880.00, 783.99, 659.25, 587.33
+        ];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      startBGM() {
+        this.init();
+        if (this.bgmTimer) return;
+        this.bgmTimer = setInterval(() => {
+          if (!this.enabled || !this.ctx || document.hidden) return;
+          const freq = this.melody[this.noteIndex % this.melody.length];
+          this.noteIndex++;
+          this.playTone(freq, 0.55, "sine", 0.04);
+          if (this.noteIndex % 4 === 1) {
+            this.playTone(freq * 0.5, 0.9, "triangle", 0.025);
+          }
+        }, 420);
+      }
+
+      playTone(freq, duration, type = "sine", vol = 0.08) {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      sfxJump() {
+        this.init();
+        this.playTone(420, 0.16, "square", 0.04);
+        setTimeout(() => this.playTone(620, 0.18, "sine", 0.05), 55);
+      }
+
+      sfxShard() {
+        this.init();
+        this.playTone(784, 0.16, "sine", 0.08);
+        setTimeout(() => this.playTone(1046.5, 0.25, "sine", 0.08), 80);
+        setTimeout(() => this.playTone(1318.5, 0.35, "triangle", 0.07), 160);
+      }
+
+      sfxPortal() {
+        this.init();
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, 0.3, "sine", 0.07), idx * 75);
+        });
+      }
+
+      sfxHit() {
+        this.init();
+        this.playTone(180, 0.28, "sawtooth", 0.06);
+      }
+
+      sfxShatter() {
+        this.init();
+        [880, 622.25, 440, 293.66].forEach((f, i) => {
+          setTimeout(() => this.playTone(f, 0.35, "triangle", 0.06), i * 55);
+        });
+      }
+
+      sfxShardPing() {
+        this.init();
+        this.playTone(987.77, 0.22, "sine", 0.05);
+        setTimeout(() => this.playTone(1318.5, 0.28, "sine", 0.045), 60);
+      }
+    }
+
+    const audio = new CelestialAudio();
+
+    // ============================================================================
+    // 3. CANVAS & PIXEL ART RENDERING SETUP
+    // ============================================================================
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const BASE_WIDTH = 480;
+    const BASE_HEIGHT = 270;
+    let logicalWidth = BASE_WIDTH;
+    let logicalHeight = BASE_HEIGHT;
+    let viewScale = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    function resizeCanvas() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = w;
+      canvas.height = h;
+      ctx.imageSmoothingEnabled = false;
+
+      // Fit the 480x270 stage cleanly inside any viewport without clipping platforms or stretching sprites
+      viewScale = Math.min(w / BASE_WIDTH, h / BASE_HEIGHT);
+      logicalWidth = BASE_WIDTH;
+      logicalHeight = BASE_HEIGHT;
+      offsetX = (w - BASE_WIDTH * viewScale) / 2;
+      offsetY = (h - BASE_HEIGHT * viewScale) / 2;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    const gradientCache = new Map();
+    function getSkyGradient(topCol, botCol) {
+      const key = `${topCol}|${botCol}`;
+      let grad = gradientCache.get(key);
+      if (!grad) {
+        grad = ctx.createLinearGradient(0, 0, 0, logicalHeight);
+        grad.addColorStop(0, topCol);
+        grad.addColorStop(1, botCol);
+        gradientCache.set(key, grad);
+      }
+      return grad;
+    }
+
+    function drawPixelRect(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    // ============================================================================
+    // 4. 13 DIVERSE CYCLES / STAGES DATA (WITH BALANCED DIFFICULTY & MOVING PLATFORMS)
+    // ============================================================================
+    const STAGES = [
+      {
+        name: "Cycle 1 • The First Blossom",
+        env: "sakura_grove",
+        skyTop: "#160a2c",
+        skyBot: "#3b1754",
+        platTop: "#f9a8d4",
+        platBody: "#4c1d95",
+        accent: "#fde047",
+        spawn: { x: 28, y: 195 },
+        portal: { x: 432, y: 80 },
+        platforms: [
+          { x: 12, y: 230, w: 68, h: 16 },
+          { x: 108, y: 196, w: 54, h: 14 },
+          { x: 192, y: 162, w: 58, h: 14, fragile: true },
+          { x: 282, y: 136, w: 62, h: 14 },
+          { x: 382, y: 108, w: 84, h: 16 }
+        ],
+        shards: [
+          { x: 135, y: 168 },
+          { x: 221, y: 128 },
+          { x: 438, y: 62 }
+        ],
+        hazards: [
+          { x: 304, y: 128, w: 16 },
+          { x: 396, y: 100, w: 16 }
+        ],
+        windZones: []
+      },
+      {
+        name: "Cycle 2 • Starlight Bridge",
+        env: "star_lake",
+        skyTop: "#09152b",
+        skyBot: "#1d3557",
+        platTop: "#7dd3fc",
+        platBody: "#1e3a8a",
+        accent: "#fbbf24",
+        spawn: { x: 28, y: 195 },
+        portal: { x: 432, y: 74 },
+        platforms: [
+          { x: 12, y: 230, w: 64, h: 16 },
+          { x: 108, y: 192, w: 50, h: 14, moveX: 48, speed: 0.03 },
+          { x: 226, y: 156, w: 64, h: 14 },
+          { x: 318, y: 126, w: 48, h: 14, fragile: true },
+          { x: 394, y: 102, w: 72, h: 16 }
+        ],
+        shards: [
+          { x: 133, y: 158 },
+          { x: 258, y: 122 },
+          { x: 438, y: 56 }
+        ],
+        hazards: [
+          { x: 242, y: 148, w: 16 },
+          { x: 266, y: 148, w: 16 },
+          { x: 404, y: 94, w: 16 }
+        ],
+        windZones: []
+      },
+      {
+        name: "Cycle 3 • Stained Glass Sanctuary",
+        env: "glass_cathedral",
+        skyTop: "#1e0c38",
+        skyBot: "#581c87",
+        platTop: "#f0abfc",
+        platBody: "#4a044e",
+        accent: "#fde047",
+        spawn: { x: 28, y: 195 },
+        portal: { x: 432, y: 72 },
+        platforms: [
+          { x: 12, y: 230, w: 60, h: 16 },
+          { x: 102, y: 194, w: 46, h: 14, fragile: true },
+          { x: 178, y: 158, w: 46, h: 14, fragile: true },
+          { x: 256, y: 132, w: 64, h: 14 },
+          { x: 344, y: 106, w: 46, h: 14, fragile: true },
+          { x: 410, y: 100, w: 58, h: 16 }
+        ],
+        shards: [
+          { x: 125, y: 164 },
+          { x: 201, y: 124 },
+          { x: 438, y: 54 }
+        ],
+        hazards: [
+          { x: 274, y: 124, w: 16 },
+          { x: 294, y: 124, w: 16 },
+          { x: 414, y: 92, w: 16 }
+        ],
+        windZones: []
+      },
+      {
+        name: "Cycle 4 • Amber Dunes",
+        env: "hourglass_ruins",
+        skyTop: "#271308",
+        skyBot: "#78350f",
+        platTop: "#fcd34d",
+        platBody: "#92400e",
+        accent: "#f472b6",
+        spawn: { x: 28, y: 195 },
+        portal: { x: 432, y: 72 },
+        platforms: [
+          { x: 12, y: 230, w: 58, h: 16 },
+          { x: 98, y: 194, w: 48, h: 14, moveY: 40, speed: 0.032 },
+          { x: 178, y: 146, w: 60, h: 14 },
+          { x: 270, y: 124, w: 46, h: 14, moveX: 42, speed: 0.031 },
+          { x: 382, y: 100, w: 84, h: 16 }
+        ],
+        shards: [
+          { x: 122, y: 130 },
+          { x: 292, y: 92 },
+          { x: 438, y: 54 }
+        ],
+        hazards: [
+          { x: 196, y: 138, w: 16 },
+          { x: 392, y: 92, w: 16 },
+          { x: 412, y: 92, w: 16 }
+        ],
+        windZones: []
+      },
+      {
+        name: "Cycle 5 • Aurora Frost Peaks",
+        env: "aurora_peaks",
+        skyTop: "#041c24",
+        skyBot: "#0f766e",
+        platTop: "#99f6e4",
+        platBody: "#115e59",
+        accent: "#fde047",
+        spawn: { x: 28, y: 195 },
+        portal: { x: 432, y: 66 },
+        platforms: [
+          { x: 12, y: 230, w: 58, h: 16 },
+          { x: 98, y: 200, w: 46, h: 14, fragile: true },
+          { x: 242, y: 142, w: 62, h: 14 },
+          { x: 332, y: 116, w: 44, h: 14, fragile: true },
+          { x: 402, y: 94, w: 64, h: 16 }
+        ],
+        shards: [
+          { x: 198, y: 106 },
+          { x: 272, y: 106 },
+          { x: 438, y: 48 }
+        ],
+        hazards: [
+          { x: 256, y: 134, w: 16 },
+          { x: 280, y: 134, w: 16 },
+          { x: 408, y: 86, w: 16 }
+        ],
+        windZones: [{ x: 178, y: 76, w: 38, h: 154, force: -0.24 }]
+      },
+      {
+        name: "Cycle 6 • Crimson Petal Drift",
+        env: "sakura_grove",
+        skyTop: "#240714",
+        skyBot: "#831843",
+        platTop: "#fda4af",
+        platBody: "#881337",
+        accent: "#fde047",
+        spawn: { x: 28, y: 195 },
+        portal: { x: 432, y: 70 },
+        platforms: [
+          { x: 12, y: 230, w: 56, h: 16 },
+          { x: 96, y: 192, w: 44, h: 14, fragile: true },
+          { x: 180, y: 156, w: 48, h: 14, moveX: 48, speed: 0.034 },
+          { x: 292, y: 126, w: 56, h: 14 },
+          { x: 382, y: 98, w: 84, h: 16 }
+        ],
+        shards: [
+          { x: 118, y: 160 },
+          { x: 204, y: 118 },
+          { x: 438, y: 52 }
+        ],
+        hazards: [
+          { x: 304, y: 118, w: 16 },
+          { x: 326, y: 118, w: 16 },
+          { x: 392, y: 90, w: 16 },
+          { x: 412, y: 90, w: 16 }
+        ],
+        windZones: []
+      },
+      {
+        name: "Cycle 7 • Mirror of Midnight",
+        env: "star_lake",
+        skyTop: "#070d24",
+        skyBot: "#1e1b4b",
+        platTop: "#a5b4fc",
+        platBody: "#312e81",
+        accent: "#fbbf24",
+        spawn: { x: 28, y: 195 },
+        portal: { x: 432, y: 68 },
+        platforms: [
+          { x: 12, y: 230, w: 54, h: 16 },
+          { x: 94, y: 190, w: 46, h: 14, moveY: 38, speed: 0.033 },
+          { x: 174, y: 144, w: 44, h: 14, fragile: true },
+          { x: 252, y: 122, w: 56, h: 14 },
+          { x: 334, y: 102, w: 44, h: 14, fragile: true },
+          { x: 400, y: 96, w: 68, h: 16 }
+        ],
+        shards: [
+          { x: 117, y: 128 },
+          { x: 196, y: 112 },
+          { x: 438, y: 50 }
+        ],
+        hazards: [
+          { x: 264, y: 114, w: 16 },
+          { x: 286, y: 114, w: 16 },
+          { x: 408, y: 88, w: 16 }
+        ],
+        windZones: []
+      },
+      {
+        name: "Cycle 8 • Lanterns of the Firmament",
+        env: "glass_cathedral",
+        skyTop: "#19092b",
+        skyBot: "#4c1d95",
+        platTop: "#e879f9",
+        platBody: "#581c87",
+        accent: "#fde047",
+        spawn: { x: 28, y: 195 },
+        portal: { x: 432, y: 66 },
+        platforms: [
+          { x: 12, y: 230, w: 54, h: 16 },
+          { x: 96, y: 194, w: 46, h: 14, moveX: 44, speed: 0.035 },
+          { x: 258, y: 142, w: 58, h: 14 },
+          { x: 342, y: 112, w: 42, h: 14, fragile: true },
+          { x: 406, y: 94, w: 62, h: 16 }
+        ],
+        shards: [
+          { x: 119, y: 158 },
+          { x: 222, y: 98 },
+          { x: 438, y: 48 }
+        ],
+        hazards: [
+          { x: 270, y: 134, w: 16 },
+          { x: 292, y: 134, w: 16 },
+          { x: 412, y: 86, w: 16 }
+        ],
+        windZones: [{ x: 202, y: 74, w: 36, h: 152, force: -0.23 }]
+      },
+      {
+        name: "Cycle 9 • Sands of Eternity",
+        env: "hourglass_ruins",
+        skyTop: "#241006",
+        skyBot: "#92400e",
+        platTop: "#fde68a",
+        platBody: "#78350f",
+        accent: "#f472b6",
+        spawn: { x: 28, y: 195 },
+        portal: { x: 432, y: 68 },
+        platforms: [
+          { x: 12, y: 230, w: 52, h: 16 },
+          { x: 90, y: 192, w: 42, h: 14, fragile: true },
+          { x: 160, y: 156, w: 42, h: 14, fragile: true },
+          { x: 238, y: 132, w: 46, h: 14, moveX: 48, speed: 0.036 },
+          { x: 364, y: 96, w: 102, h: 16 }
+        ],
+        shards: [
+          { x: 111, y: 160 },
+          { x: 261, y: 96 },
+          { x: 438, y: 50 }
+        ],
+        hazards: [
+          { x: 374, y: 88, w: 16 },
+          { x: 394, y: 88, w: 16 },
+          { x: 414, y: 88, w: 16 }
+        ],
+        windZones: []
+      },
+      {
+        name: "Cycle 10 • Sea of Clouds",
+        env: "aurora_peaks",
+        skyTop: "#061a26",
+        skyBot: "#0e7490",
+        platTop: "#bae6fd",
+        platBody: "#155e75",
+        accent: "#fde047",
+        spawn: { x: 28, y: 195 },
+        portal: { x: 432, y: 64 },
+        platforms: [
+          { x: 12, y: 230, w: 52, h: 16 },
+          { x: 90, y: 192, w: 44, h: 14, moveY: 38, speed: 0.036 },
+          { x: 248, y: 138, w: 42, h: 14, fragile: true },
+          { x: 320, y: 112, w: 54, h: 14 },
+          { x: 400, y: 92, w: 66, h: 16 }
+        ],
+        shards: [
+          { x: 112, y: 130 },
+          { x: 214, y: 90 },
+          { x: 438, y: 46 }
+        ],
+        hazards: [
+          { x: 332, y: 104, w: 16 },
+          { x: 352, y: 104, w: 16 },
+          { x: 408, y: 84, w: 16 }
+        ],
+        windZones: [{ x: 194, y: 68, w: 36, h: 158, force: -0.24 }]
+      },
+      {
+        name: "Cycle 11 • Spiral of Constellations",
+        env: "cosmic_nebula",
+        skyTop: "#130524",
+        skyBot: "#3b0764",
+        platTop: "#f472b6",
+        platBody: "#4c1d95",
+        accent: "#fde047",
+        spawn: { x: 28, y: 195 },
+        portal: { x: 432, y: 64 },
+        platforms: [
+          { x: 12, y: 230, w: 50, h: 16 },
+          { x: 88, y: 192, w: 44, h: 14, moveX: 44, speed: 0.038 },
+          { x: 186, y: 150, w: 42, h: 14, moveY: 34, speed: 0.035 },
+          { x: 266, y: 118, w: 42, h: 14, fragile: true },
+          { x: 350, y: 92, w: 116, h: 16 }
+        ],
+        shards: [
+          { x: 110, y: 156 },
+          { x: 207, y: 96 },
+          { x: 438, y: 46 }
+        ],
+        hazards: [
+          { x: 360, y: 84, w: 16 },
+          { x: 382, y: 84, w: 16 },
+          { x: 404, y: 84, w: 16 }
+        ],
+        windZones: []
+      },
+      {
+        name: "Cycle 12 • Threshold of Starlight",
+        env: "cosmic_nebula",
+        skyTop: "#17072b",
+        skyBot: "#581c87",
+        platTop: "#fbcfe8",
+        platBody: "#6b21a8",
+        accent: "#fde047",
+        spawn: { x: 28, y: 195 },
+        portal: { x: 432, y: 62 },
+        platforms: [
+          { x: 12, y: 230, w: 50, h: 16 },
+          { x: 86, y: 192, w: 40, h: 14, fragile: true },
+          { x: 224, y: 142, w: 44, h: 14, moveX: 42, speed: 0.039 },
+          { x: 312, y: 112, w: 40, h: 14, fragile: true },
+          { x: 382, y: 90, w: 84, h: 16 }
+        ],
+        shards: [
+          { x: 106, y: 158 },
+          { x: 190, y: 90 },
+          { x: 438, y: 44 }
+        ],
+        hazards: [
+          { x: 242, y: 134, w: 16 },
+          { x: 390, y: 82, w: 16 },
+          { x: 412, y: 82, w: 16 }
+        ],
+        windZones: [{ x: 170, y: 68, w: 34, h: 158, force: -0.24 }]
+      },
+      {
+        name: "Elysium • Oath Across Eras",
+        env: "cosmic_nebula",
+        skyTop: "#1c092b",
+        skyBot: "#701a75",
+        platTop: "#fde047",
+        platBody: "#86198f",
+        accent: "#f472b6",
+        spawn: { x: 28, y: 195 },
+        portal: { x: 432, y: 60 },
+        platforms: [
+          { x: 12, y: 230, w: 48, h: 16 },
+          { x: 82, y: 192, w: 42, h: 14, moveX: 44, speed: 0.04 },
+          { x: 168, y: 152, w: 38, h: 14, fragile: true },
+          { x: 266, y: 122, w: 42, h: 14, moveY: 32, speed: 0.037 },
+          { x: 344, y: 88, w: 122, h: 16 }
+        ],
+        shards: [
+          { x: 103, y: 156 },
+          { x: 242, y: 86 },
+          { x: 438, y: 42 }
+        ],
+        hazards: [
+          { x: 352, y: 80, w: 16 },
+          { x: 374, y: 80, w: 16 },
+          { x: 396, y: 80, w: 16 },
+          { x: 414, y: 80, w: 16 }
+        ],
+        windZones: [{ x: 224, y: 68, w: 32, h: 150, force: -0.23 }]
+      }
+    ];
+
+    // ============================================================================
+    // 5. GAME STATE & PLAYER ENTITIES
+    // ============================================================================
+    const TARGET_DATE = new Date(2026, 11, 20, 0, 0, 0); // Dec 20, 2026 00:00:00
+    const FORCE_PREVIEW_UNLOCK = new URLSearchParams(window.location.search).get("preview") === "1";
+    const TRAILER_DURATION_MS = 18000;
+
+    let gameState = "GATE"; // GATE, TRAILER, FINALE, TITLE, CUTSCENE, PLAYING, BIRTHDAY
+    let trailerStartTime = 0;
+    let shatterTriggered = false;
+    let trailerUnlocked = false;
+    let unlockNotified = false;
+    let screenFlash = 0;
+    let currentStageIdx = 0;
+    let activeCutsceneIdx = 0;
+    let cutsceneStartTime = 0;
+    const CUTSCENE_DURATION_MS = 10000;
+    let frameTick = 0;
+
+    const shatteredShards = Array.from({ length: 13 }, (_, i) => {
+      const angle = (Math.PI * 2 * i) / 13;
+      const dist = 42 + (i % 3) * 18;
+      return {
+        baseAngle: angle,
+        baseDist: dist,
+        x: BASE_WIDTH / 2 + Math.cos(angle) * dist,
+        y: BASE_HEIGHT * 0.42 + Math.sin(angle) * (dist * 0.55),
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.04,
+        size: 6 + (i % 3) * 3,
+        color: i % 2 === 0 ? "#fde047" : "#f472b6",
+        pulseOffset: i * 0.5,
+        burstVx: Math.cos(angle) * (1.2 + Math.random() * 1.4),
+        burstVy: Math.sin(angle) * (0.9 + Math.random() * 1.1),
+        pingTimer: 0
+      };
+    });
+
+    const player = {
+      x: 40,
+      y: 190,
+      w: 14,
+      h: 18,
+      vx: 0,
+      vy: 0,
+      speed: 1.45,
+      jumpPower: -4.15,
+      gravity: 0.145,
+      onGround: false,
+      jumpsLeft: 2,
+      facing: 1,
+      walkCycle: 0,
+      standingPlatform: null
+    };
+
+    let activePlatforms = [];
+    let activeShards = [];
+    let activeHazards = [];
+    let activeWindZones = [];
+    let activePortal = { x: 420, y: 112, open: false };
+
+    const stars = Array.from({ length: 65 }, () => ({
+      x: Math.random() * 600,
+      y: Math.random() * 190,
+      size: Math.random() < 0.3 ? 2 : 1,
+      twinkle: Math.random() * Math.PI * 2
+    }));
+
+    const petals = Array.from({ length: 24 }, () => ({
+      x: Math.random() * 600,
+      y: Math.random() * 270,
+      vx: -0.18 - Math.random() * 0.25,
+      vy: 0.18 + Math.random() * 0.28,
+      phase: Math.random() * Math.PI * 2,
+      color: Math.random() < 0.65 ? "#f9a8d4" : "#fbcfe8"
+    }));
+
+    let sparkles = [];
+
+    function spawnSparkles(x, y, color, count = 10) {
+      if (sparkles.length > 120) {
+        sparkles.splice(0, sparkles.length - 120);
+      }
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 0.6 + Math.random() * 1.4;
+        sparkles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.3,
+          life: 28 + Math.random() * 16,
+          color
+        });
+      }
+    }
+
+    // ============================================================================
+    // 6. PIXEL ART CHARACTER & OBJECT SPRITES
+    // ============================================================================
+    function drawPixelHeroine(x, y, facing, walkCycle, happy = false) {
+      ctx.save();
+      const px = Math.round(x);
+      const py = Math.round(y);
+      const bob = Math.sin(walkCycle) * 1;
+      const tailSway = Math.round(Math.sin(walkCycle * 1.2) * 1);
+
+      // Pointed Black Cat Ears
+      drawPixelRect(px + 2, py - 2 + bob, 3, 3, "#18181b");
+      drawPixelRect(px + 2, py - 3 + bob, 2, 1, "#18181b");
+      drawPixelRect(px + 3, py - 1 + bob, 1, 1, "#52525b");
+
+      drawPixelRect(px + 9, py - 2 + bob, 3, 3, "#18181b");
+      drawPixelRect(px + 10, py - 3 + bob, 2, 1, "#18181b");
+      drawPixelRect(px + 10, py - 1 + bob, 1, 1, "#52525b");
+
+      // Twin Tails (Pigtails)
+      drawPixelRect(px + 0, py + 5 + bob, 2, 7, "#18181b");
+      drawPixelRect(px - 1 + tailSway, py + 11 + bob, 2, 4, "#27272a");
+      drawPixelRect(px + 12, py + 5 + bob, 2, 7, "#18181b");
+      drawPixelRect(px + 13 - tailSway, py + 11 + bob, 2, 4, "#27272a");
+
+      // Head & Face
+      drawPixelRect(px + 3, py + 2 + bob, 8, 7, "#ffedd5");
+
+      // Black Hair Cap & Straight Bangs + White Anime Shine
+      drawPixelRect(px + 2, py + 0 + bob, 10, 4, "#18181b");
+      drawPixelRect(px + 3, py + 2 + bob, 8, 1, "#d4d4d8"); // hair highlight
+      drawPixelRect(px + 3, py + 3 + bob, 2, 2, "#18181b");
+      drawPixelRect(px + 6, py + 3 + bob, 2, 1, "#18181b");
+      drawPixelRect(px + 9, py + 3 + bob, 2, 2, "#18181b");
+
+      // Rosy Blush Cheeks
+      drawPixelRect(px + 3, py + 7 + bob, 2, 1, "#fb7185");
+      drawPixelRect(px + 9, py + 7 + bob, 2, 1, "#fb7185");
+
+      // Eyes (Happy ^_^ or Dark Anime Eyes)
+      if (happy) {
+        drawPixelRect(px + 4, py + 5 + bob, 2, 1, "#18181b");
+        drawPixelRect(px + 8, py + 5 + bob, 2, 1, "#18181b");
+      } else {
+        const shift = facing === 1 ? 1 : 0;
+        drawPixelRect(px + 4 + shift, py + 5 + bob, 1, 2, "#18181b");
+        drawPixelRect(px + 8 + shift, py + 5 + bob, 1, 2, "#18181b");
+      }
+
+      // Sailor Uniform (Serafuku): White Blouse, Dark Navy Collar & Red Ribbon
+      drawPixelRect(px + 3, py + 9 + bob, 8, 4, "#f8fafc");
+      drawPixelRect(px + 3, py + 9 + bob, 8, 2, "#0f172a"); // sailor collar
+      drawPixelRect(px + 4, py + 9 + bob, 6, 1, "#e2e8f0"); // collar stripe
+      drawPixelRect(px + 6, py + 10 + bob, 2, 2, "#ef4444"); // red ribbon
+
+      // Dark Pleated Skirt
+      drawPixelRect(px + 3, py + 13 + bob, 8, 2, "#1e293b");
+
+      // Legs & Shoes
+      const step = Math.sin(walkCycle * 1.5) * 2;
+      drawPixelRect(px + 4, py + 15, 2, 2 + (step > 0 ? -1 : 0), "#ffedd5");
+      drawPixelRect(px + 8, py + 15, 2, 2 + (step < 0 ? -1 : 0), "#ffedd5");
+      drawPixelRect(px + 4, py + 17 + (step > 0 ? -1 : 0), 2, 1, "#18181b");
+      drawPixelRect(px + 8, py + 17 + (step < 0 ? -1 : 0), 2, 1, "#18181b");
+      ctx.restore();
+    }
+
+    function drawPixelCompanion(x, y, facing, walkCycle, happy = false) {
+      ctx.save();
+      const px = Math.round(x);
+      const py = Math.round(y);
+      const bob = Math.sin(walkCycle) * 1;
+      const tailSway = Math.round(Math.sin(walkCycle * 1.1) * 1);
+
+      // Long Low Ponytail with Amber-Gold Tip (behind/side)
+      const tailX = facing === 1 ? px + 1 : px + 11;
+      drawPixelRect(tailX + tailSway, py + 7 + bob, 2, 6, "#291d18");
+      drawPixelRect(tailX + tailSway, py + 13 + bob, 2, 3, "#d97706");
+
+      // Spiky Dark Brown Hair & Side Bangs
+      drawPixelRect(px + 2, py + 0 + bob, 10, 4, "#291d18");
+      drawPixelRect(px + 3, py - 1 + bob, 3, 2, "#3f2a21");
+      drawPixelRect(px + 7, py - 1 + bob, 4, 2, "#291d18");
+      drawPixelRect(px + (facing === 1 ? 1 : 11), py + 2 + bob, 2, 5, "#291d18");
+      // Signature Amber Side-Lock Tip
+      drawPixelRect(px + (facing === 1 ? 2 : 11), py + 6 + bob, 1, 3, "#d97706");
+
+      // Head & Face
+      drawPixelRect(px + 3, py + 3 + bob, 8, 6, "#ffedd5");
+      // Forehead Bangs
+      drawPixelRect(px + 3, py + 2 + bob, 3, 2, "#291d18");
+      drawPixelRect(px + 7, py + 2 + bob, 4, 2, "#291d18");
+
+      // Golden-Amber Eyes (with subtle crimson accent)
+      const eyeX = facing === 1 ? px + 8 : px + 4;
+      if (happy) {
+        drawPixelRect(eyeX, py + 5 + bob, 2, 1, "#d97706");
+      } else {
+        drawPixelRect(eyeX + (facing === 1 ? -1 : 1), py + 5 + bob, 1, 1, "#b91c1c");
+        drawPixelRect(eyeX, py + 5 + bob, 2, 2, "#f59e0b");
+      }
+
+      // Formal Dark Coat with Gold Mandarin Collar & Diagonal Lapel Trim
+      drawPixelRect(px + 3, py + 9 + bob, 8, 6, "#0f172a");
+      drawPixelRect(px + 4, py + 8 + bob, 6, 2, "#18181b"); // high collar
+      drawPixelRect(px + 4, py + 8 + bob, 6, 1, "#fbbf24"); // gold collar trim
+      drawPixelRect(px + 6, py + 10 + bob, 3, 1, "#fbbf24"); // gold chest clasp
+      drawPixelRect(px + 4, py + 11 + bob, 1, 3, "#d97706"); // gold side trim
+      drawPixelRect(px + 9, py + 11 + bob, 1, 3, "#d97706");
+
+      // Dark Trousers & Shoes
+      const step = Math.sin(walkCycle * 1.5) * 2;
+      drawPixelRect(px + 4, py + 15, 2, 2 + (step > 0 ? -1 : 0), "#1e293b");
+      drawPixelRect(px + 8, py + 15, 2, 2 + (step < 0 ? -1 : 0), "#1e293b");
+      drawPixelRect(px + 4, py + 17 + (step > 0 ? -1 : 0), 2, 1, "#09090b");
+      drawPixelRect(px + 8, py + 17 + (step < 0 ? -1 : 0), 2, 1, "#09090b");
+      ctx.restore();
+    }
+
+    function drawMemoryShard(x, y, tick) {
+      const floatY = Math.sin(tick * 0.06) * 2.5;
+      const px = Math.round(x);
+      const py = Math.round(y + floatY);
+
+      ctx.fillStyle = "rgba(253, 224, 71, 0.22)";
+      ctx.beginPath();
+      ctx.arc(px, py, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawPixelRect(px - 1, py - 5, 2, 10, "#fef08a");
+      drawPixelRect(px - 3, py - 3, 6, 6, "#facc15");
+      drawPixelRect(px - 5, py - 1, 10, 2, "#fde047");
+      drawPixelRect(px - 1, py - 1, 2, 2, "#ffffff");
+    }
+
+    function drawGoldenHourglass(x, y, open, tick) {
+      const px = Math.round(x);
+      const py = Math.round(y);
+      const floatY = Math.sin(tick * 0.05) * 2;
+
+      if (open) {
+        const pulse = 14 + Math.sin(tick * 0.08) * 3;
+        ctx.fillStyle = "rgba(244, 114, 182, 0.25)";
+        ctx.beginPath();
+        ctx.arc(px + 7, py + 12 + floatY, pulse, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const colFrame = open ? "#fbbf24" : "#64748b";
+      const colSand = open ? "#f472b6" : "#475569";
+
+      drawPixelRect(px, py + floatY, 14, 3, colFrame);
+      drawPixelRect(px, py + 23 + floatY, 14, 3, colFrame);
+      drawPixelRect(px + 2, py + 3 + floatY, 10, 3, "#e0f2fe");
+      drawPixelRect(px + 4, py + 6 + floatY, 6, 3, colSand);
+      drawPixelRect(px + 6, py + 9 + floatY, 2, 6, colSand);
+      drawPixelRect(px + 4, py + 15 + floatY, 6, 3, colSand);
+      drawPixelRect(px + 2, py + 18 + floatY, 10, 5, colSand);
+    }
+
+    // ============================================================================
+    // 7. CINEMATIC DYNAMIC CUTSCENE ILLUSTRATION ENGINE
+    // ============================================================================
+    function drawCharacterShadow(x, y) {
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.beginPath();
+      ctx.ellipse(x + 7, y, 7, 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawEmoteBubble(x, y, symbol, bg = "#ffffff", fg = "#be185d") {
+      const bob = Math.sin(frameTick * 0.12) * 1.5;
+      const bx = Math.round(x);
+      const by = Math.round(y + bob);
+      drawPixelRect(bx - 1, by - 9, 16, 11, "#1e1b4b");
+      drawPixelRect(bx, by - 8, 14, 9, bg);
+      drawPixelRect(bx + 5, by + 1, 3, 2, bg);
+      ctx.fillStyle = fg;
+      ctx.font = "bold 7px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(symbol, bx + 7, by - 1);
+      ctx.textAlign = "left";
+    }
+
+    function drawCutsceneIllustration(idx, elapsed) {
+      const cycleElapsed = elapsed % CUTSCENE_DURATION_MS;
+      const progress = cycleElapsed / CUTSCENE_DURATION_MS;
+      const act = progress < 0.34 ? 1 : progress < 0.68 ? 2 : 3;
+      const cx = logicalWidth / 2;
+      const groundY = Math.round(logicalHeight * 0.63);
+      const sceneMeta = storyData.cutscenes[idx] || DEFAULT_STORY.cutscenes[idx];
+      const type = sceneMeta ? sceneMeta.sceneType : "scene_0_sakura";
+
+      // Sky gradient per scene
+      const palettes = [
+        ["#140826", "#4a196b"],
+        ["#0c1938", "#254e7a"],
+        ["#1b0d36", "#5b21b6"],
+        ["#09142b", "#1e3a8a"],
+        ["#1f0c18", "#7c2d12"],
+        ["#041f26", "#0f766e"],
+        ["#260818", "#9d174d"],
+        ["#071129", "#1d4ed8"],
+        ["#1c0a2e", "#6d28d9"],
+        ["#291507", "#b45309"],
+        ["#082438", "#0284c7"],
+        ["#110424", "#4c1d95"],
+        ["#170730", "#7e22ce"],
+        ["#1e0a36", "#9d174d"]
+      ];
+      const [topCol, botCol] = palettes[idx % palettes.length];
+      ctx.fillStyle = getSkyGradient(topCol, botCol);
+      ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+
+      // Twinkling stars
+      stars.forEach((s) => {
+        const sx = (s.x + frameTick * 0.05) % logicalWidth;
+        const alpha = 0.35 + 0.65 * Math.abs(Math.sin(frameTick * 0.04 + s.twinkle));
+        ctx.fillStyle = `rgba(255, 250, 220, ${alpha})`;
+        ctx.fillRect(Math.round(sx), Math.round(s.y % (groundY - 10)), s.size, s.size);
+      });
+
+      // Luminous Crescent Moon
+      const moonX = logicalWidth - 65;
+      const moonY = 42;
+      ctx.fillStyle = "rgba(254, 240, 138, 0.14)";
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = topCol;
+      ctx.beginPath();
+      ctx.arc(moonX + 4, moonY - 3, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Distant Parallax Mountain Silhouettes
+      ctx.fillStyle = "rgba(15, 10, 35, 0.45)";
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(logicalWidth * 0.2, groundY - 42);
+      ctx.lineTo(logicalWidth * 0.45, groundY - 18);
+      ctx.lineTo(logicalWidth * 0.72, groundY - 50);
+      ctx.lineTo(logicalWidth, groundY - 22);
+      ctx.lineTo(logicalWidth, groundY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Shooting star across sky
+      const shootCycle = (frameTick % 160) / 160;
+      if (shootCycle < 0.35) {
+        const sx = logicalWidth * (0.85 - shootCycle * 1.8);
+        const sy = 18 + shootCycle * 85;
+        ctx.strokeStyle = "rgba(254, 240, 138, 0.85)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + 18, sy - 9);
+        ctx.stroke();
+      }
+
+      // Unique Scene Choreographies (0 to 13)
+      if (idx === 0 || type === "scene_0_sakura") {
+        // Meadow & Cherry Blossom Tree
+        drawPixelRect(0, groundY, logicalWidth, logicalHeight - groundY, "#1a1033");
+        drawPixelRect(0, groundY, logicalWidth, 3, "#f472b6");
+        drawPixelRect(cx - 5, groundY - 46, 10, 46, "#4a2511");
+        ctx.fillStyle = "#f9a8d4";
+        ctx.beginPath();
+        ctx.arc(cx, groundY - 52, 26, 0, Math.PI * 2);
+        ctx.arc(cx - 18, groundY - 44, 18, 0, Math.PI * 2);
+        ctx.arc(cx + 18, groundY - 44, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        const approach = act === 1 ? (1 - progress * 3) * 35 : 0;
+        drawCharacterShadow(cx - 24 - approach, groundY);
+        drawCharacterShadow(cx + 12 + approach, groundY);
+        drawPixelHeroine(cx - 24 - approach, groundY - 18, 1, frameTick * 0.12, act >= 2);
+        drawPixelCompanion(cx + 12 + approach, groundY - 18, -1, frameTick * 0.12, act >= 2);
+        if (act >= 2) drawEmoteBubble(cx - 6, groundY - 30, "✦", "#fff1f2", "#be185d");
+      } else if (idx === 1 || type === "scene_1_bridge") {
+        // Arched Wooden Bridge over River
+        drawPixelRect(0, groundY + 4, logicalWidth, logicalHeight - groundY, "#1e3a8a");
+        for (let wx = 0; wx < logicalWidth; wx += 28) {
+          const shift = Math.sin(frameTick * 0.05 + wx) * 3;
+          drawPixelRect(wx + shift, groundY + 10, 14, 2, "#60a5fa");
+        }
+        drawPixelRect(0, groundY - 2, cx - 45, 8, "#312e81");
+        drawPixelRect(cx + 45, groundY - 2, logicalWidth - (cx + 45), 8, "#312e81");
+        for (let bx = -45; bx <= 45; bx += 6) {
+          const arch = Math.cos((bx / 45) * (Math.PI / 2)) * 12;
+          drawPixelRect(cx + bx - 3, groundY - 3 - arch, 7, 5, "#b45309");
+        }
+        const hop = act === 3 ? Math.abs(Math.sin(frameTick * 0.14)) * 6 : 0;
+        drawPixelHeroine(cx - 20, groundY - 28 - hop, 1, frameTick * 0.1, act >= 2);
+        drawPixelCompanion(cx + 8, groundY - 28 - hop, -1, frameTick * 0.1, act >= 2);
+        drawEmoteBubble(cx - 6, groundY - 40 - hop, "◈", "#fef3c7", "#b45309");
+      } else if (idx === 2 || type === "scene_2_shard_toss") {
+        // Passing a Glowing Jade/Gold Shard Back and Forth
+        drawPixelRect(0, groundY, logicalWidth, logicalHeight - groundY, "#1e1b4b");
+        drawPixelRect(0, groundY, logicalWidth, 3, "#a78bfa");
+        drawCharacterShadow(cx - 32, groundY);
+        drawCharacterShadow(cx + 20, groundY);
+        drawPixelHeroine(cx - 32, groundY - 18, 1, 0, true);
+        drawPixelCompanion(cx + 20, groundY - 18, -1, 0, true);
+
+        const tossT = (Math.sin(frameTick * 0.05) + 1) / 2;
+        const sx = cx - 22 + tossT * 46;
+        const sy = groundY - 14 - Math.sin(tossT * Math.PI) * 24;
+        drawMemoryShard(sx, sy, frameTick);
+        drawEmoteBubble(cx - 6, groundY - 34, "✧", "#fef9c3", "#a16207");
+      } else if (idx === 3 || type === "scene_3_star_leap") {
+        // Ascending Stairway of Clouds & Starlight
+        for (let s = 0; s < 4; s++) {
+          drawPixelRect(cx - 60 + s * 32, groundY + 10 - s * 10, 34, 6, "#93c5fd");
+        }
+        const stepBob = Math.abs(Math.sin(frameTick * 0.1)) * 4;
+        drawPixelHeroine(cx - 12, groundY - 26 - stepBob, 1, frameTick * 0.15, true);
+        drawPixelCompanion(cx + 16, groundY - 36 - stepBob, -1, frameTick * 0.15, true);
+        drawEmoteBubble(cx + 2, groundY - 48, "★", "#e0f2fe", "#0369a1");
+      } else if (idx === 4 || type === "scene_4_campfire") {
+        // Quiet Campfire Hearth & Rising Embers
+        drawPixelRect(0, groundY, logicalWidth, logicalHeight - groundY, "#1c1917");
+        drawPixelRect(0, groundY, logicalWidth, 3, "#d97706");
+        drawPixelRect(cx - 7, groundY - 3, 14, 3, "#78350f");
+        const flameH = 8 + Math.sin(frameTick * 0.25) * 3;
+        drawPixelRect(cx - 4, groundY - 3 - flameH, 8, flameH, "#f97316");
+        drawPixelRect(cx - 2, groundY - 3 - flameH * 0.6, 4, flameH * 0.6, "#fde047");
+
+        drawCharacterShadow(cx - 26, groundY);
+        drawCharacterShadow(cx + 14, groundY);
+        drawPixelHeroine(cx - 26, groundY - 17, 1, 0, act >= 2);
+        drawPixelCompanion(cx + 14, groundY - 17, -1, 0, act >= 2);
+        drawEmoteBubble(cx - 18, groundY - 26, act === 2 ? "..." : "✦", "#fff7ed", "#c2410c");
+      } else if (idx === 5 || type === "scene_5_aurora_climb") {
+        // Aurora Borealis & High Ridge
+        ctx.fillStyle = "rgba(45, 212, 191, 0.22)";
+        ctx.beginPath();
+        ctx.moveTo(0, 55);
+        ctx.quadraticCurveTo(cx, 25 + Math.sin(frameTick * 0.04) * 14, logicalWidth, 65);
+        ctx.lineTo(logicalWidth, 85);
+        ctx.quadraticCurveTo(cx, 48 + Math.sin(frameTick * 0.04) * 14, 0, 75);
+        ctx.closePath();
+        ctx.fill();
+
+        drawPixelRect(0, groundY, logicalWidth, logicalHeight - groundY, "#134e4a");
+        drawPixelRect(0, groundY, logicalWidth, 3, "#99f6e4");
+        drawCharacterShadow(cx - 22, groundY);
+        drawCharacterShadow(cx + 10, groundY);
+        drawPixelHeroine(cx - 22, groundY - 18, 1, 0, true);
+        drawPixelCompanion(cx + 10, groundY - 18, -1, 0, true);
+        drawEmoteBubble(cx - 6, groundY - 28, "◈", "#ccfbf1", "#0f766e");
+      } else if (idx === 6 || type === "scene_6_petal_dance") {
+        // Swirling Crimson Blossoms
+        drawPixelRect(0, groundY, logicalWidth, logicalHeight - groundY, "#2e081d");
+        drawPixelRect(0, groundY, logicalWidth, 3, "#fb7185");
+        const sway = Math.sin(frameTick * 0.08) * 6;
+        drawCharacterShadow(cx - 22 + sway, groundY);
+        drawCharacterShadow(cx + 10 - sway, groundY);
+        drawPixelHeroine(cx - 22 + sway, groundY - 18, 1, frameTick * 0.14, true);
+        drawPixelCompanion(cx + 10 - sway, groundY - 18, -1, frameTick * 0.14, true);
+        drawEmoteBubble(cx - 6, groundY - 29, "✿", "#ffe4e6", "#be123c");
+      } else if (idx === 7 || type === "scene_7_star_boat") {
+        // Crescent Boat on Mirror-Still Lake
+        drawPixelRect(0, groundY, logicalWidth, logicalHeight - groundY, "#0f172a");
+        const rock = Math.sin(frameTick * 0.06) * 2;
+        drawPixelRect(cx - 34, groundY - 4 + rock, 68, 6, "#d97706");
+        drawPixelRect(cx - 26, groundY + 2 + rock, 52, 3, "#92400e");
+        drawPixelHeroine(cx - 18, groundY - 21 + rock, 1, 0, true);
+        drawPixelCompanion(cx + 6, groundY - 21 + rock, -1, 0, true);
+        drawEmoteBubble(cx - 6, groundY - 32 + rock, "✧", "#e0f2fe", "#1d4ed8");
+      } else if (idx === 8 || type === "scene_8_lanterns") {
+        // Rising Sky Lanterns
+        drawPixelRect(0, groundY, logicalWidth, logicalHeight - groundY, "#1e1035");
+        for (let l = 0; l < 6; l++) {
+          const lx = cx - 90 + l * 36 + Math.sin(frameTick * 0.03 + l) * 5;
+          const ly = ((groundY - 20 - frameTick * 0.35 - l * 28) % (groundY - 10) + (groundY - 10)) % (groundY - 10);
+          drawPixelRect(lx - 4, ly - 6, 8, 10, "#f59e0b");
+          drawPixelRect(lx - 2, ly - 4, 4, 6, "#fef08a");
+        }
+        drawCharacterShadow(cx - 22, groundY);
+        drawCharacterShadow(cx + 10, groundY);
+        drawPixelHeroine(cx - 22, groundY - 18, 1, 0, true);
+        drawPixelCompanion(cx + 10, groundY - 18, -1, 0, true);
+        drawEmoteBubble(cx - 6, groundY - 29, "✦", "#fef3c7", "#b45309");
+      } else if (idx === 9 || type === "scene_9_sand_race") {
+        // Golden Hourglass & Amber Dunes
+        drawPixelRect(0, groundY, logicalWidth, logicalHeight - groundY, "#451a03");
+        drawPixelRect(0, groundY, logicalWidth, 3, "#fbbf24");
+        drawGoldenHourglass(cx - 7, groundY - 28, true, frameTick);
+        drawCharacterShadow(cx - 32, groundY);
+        drawCharacterShadow(cx + 20, groundY);
+        drawPixelHeroine(cx - 32, groundY - 18, 1, frameTick * 0.1, true);
+        drawPixelCompanion(cx + 20, groundY - 18, -1, frameTick * 0.1, true);
+        drawEmoteBubble(cx - 6, groundY - 38, "⏳", "#fef3c7", "#92400e");
+      } else if (idx === 10 || type === "scene_10_cloud_glide") {
+        // Floating Above a Sea of Clouds
+        for (let c = -2; c <= 2; c++) {
+          const cloudX = cx + c * 75 + Math.sin(frameTick * 0.02 + c) * 8;
+          drawPixelRect(cloudX - 24, groundY + (Math.abs(c) % 2) * 6, 48, 10, "#e0f2fe");
+        }
+        const cBob1 = Math.sin(frameTick * 0.08) * 3;
+        const cBob2 = Math.cos(frameTick * 0.08) * 3;
+        drawPixelHeroine(cx - 24, groundY - 20 + cBob1, 1, 0, true);
+        drawPixelCompanion(cx + 12, groundY - 20 + cBob2, -1, 0, true);
+        drawEmoteBubble(cx - 6, groundY - 32, "✧", "#e0fbfc", "#0284c7");
+      } else if (idx === 11 || type === "scene_11_galaxy_orbit") {
+        // Orbiting Ring of 12 Star Shards
+        drawPixelRect(0, groundY, logicalWidth, logicalHeight - groundY, "#17072e");
+        for (let k = 0; k < 12; k++) {
+          const ang = (Math.PI * 2 * k) / 12 + frameTick * 0.025;
+          const ox = cx + Math.cos(ang) * 46;
+          const oy = groundY - 24 + Math.sin(ang) * 16;
+          drawPixelRect(ox - 1, oy - 1, 3, 3, k % 2 === 0 ? "#fde047" : "#f472b6");
+        }
+        drawPixelHeroine(cx - 20, groundY - 18, 1, 0, true);
+        drawPixelCompanion(cx + 8, groundY - 18, -1, 0, true);
+        drawEmoteBubble(cx - 6, groundY - 30, "∞", "#fae8ff", "#86198f");
+      } else if (idx === 12 || type === "scene_12_star_forge") {
+        // Converging Starlight Pillar
+        drawPixelRect(0, groundY, logicalWidth, logicalHeight - groundY, "#1e0938");
+        const beamW = 10 + Math.sin(frameTick * 0.12) * 3;
+        ctx.fillStyle = "rgba(253, 224, 71, 0.25)";
+        ctx.fillRect(cx - beamW / 2, 10, beamW, groundY - 10);
+        drawMemoryShard(cx, groundY - 34, frameTick);
+        drawPixelHeroine(cx - 24, groundY - 18, 1, 0, true);
+        drawPixelCompanion(cx + 12, groundY - 18, -1, 0, true);
+        drawEmoteBubble(cx - 6, groundY - 48, "★", "#fef9c3", "#a16207");
+      } else {
+        // Scene 13: Final Birthday Cake & Fireworks
+        drawPixelRect(0, groundY, logicalWidth, logicalHeight - groundY, "#240b36");
+        drawPixelRect(0, groundY, logicalWidth, 3, "#f472b6");
+
+        // Two-tier Birthday Cake
+        drawPixelRect(cx - 14, groundY - 9, 28, 9, "#fbcfe8");
+        drawPixelRect(cx - 10, groundY - 16, 20, 7, "#ffffff");
+        drawPixelRect(cx - 1, groundY - 21, 2, 5, "#fbbf24");
+        drawPixelRect(cx - 1, groundY - 23, 2, 2, "#ef4444");
+
+        // Fireworks bursts
+        for (let f = 0; f < 8; f++) {
+          const ang = (Math.PI * 2 * f) / 8 + frameTick * 0.03;
+          const dist = (frameTick % 45) * 0.7;
+          drawPixelRect(cx - 55 + Math.cos(ang) * dist, 42 + Math.sin(ang) * dist, 2, 2, "#fde047");
+          drawPixelRect(cx + 55 + Math.cos(ang) * dist, 38 + Math.sin(ang) * dist, 2, 2, "#f472b6");
+        }
+
+        const joyHop = Math.abs(Math.sin(frameTick * 0.14)) * 5;
+        drawPixelHeroine(cx - 32, groundY - 18 - joyHop, 1, frameTick * 0.15, true);
+        drawPixelCompanion(cx + 20, groundY - 18 - joyHop, -1, frameTick * 0.15, true);
+        drawEmoteBubble(cx - 6, groundY - 32, "HBD!", "#fef08a", "#be185d");
+      }
+
+      // Cinematic Letterbox Bars
+      drawPixelRect(0, 0, logicalWidth, 12, "#07030e");
+      drawPixelRect(0, logicalHeight - 12, logicalWidth, 12, "#07030e");
+    }
+
+    // ============================================================================
+    // 8. STAGE LOADING, PHYSICS, CONTROLS & GAME LOOP
+    // ============================================================================
+    function loadStage(stageIdx) {
+      currentStageIdx = stageIdx;
+      const st = STAGES[stageIdx];
+
+      player.x = st.spawn.x;
+      player.y = st.spawn.y;
+      player.vx = 0;
+      player.vy = 0;
+      player.onGround = false;
+      player.jumpsLeft = 2;
+      player.facing = 1;
+      player.standingPlatform = null;
+
+      activePlatforms = st.platforms.map((p) => ({
+        ...p,
+        baseX: p.x,
+        baseY: p.y,
+        dx: 0,
+        dy: 0,
+        phase: 0,
+        broken: false,
+        breakTimer: 0,
+        respawnTimer: 0
+      }));
+
+      activeShards = st.shards.map((s) => ({
+        x: s.x,
+        y: s.y,
+        collected: false
+      }));
+
+      activeHazards = st.hazards.map((h) => ({ ...h }));
+      activeWindZones = st.windZones.map((w) => ({ ...w }));
+      activePortal = { x: st.portal.x, y: st.portal.y, open: false };
+
+      document.getElementById("hud-stage").textContent = `${stageIdx + 1} / 13`;
+      document.getElementById("hud-stage-name").textContent = st.name;
+      updateShardHUD();
+    }
+
+    function updateShardHUD() {
+      const collected = activeShards.filter((s) => s.collected).length;
+      document.getElementById("hud-shards").textContent = `${collected}/${activeShards.length}`;
+      if (collected === activeShards.length && !activePortal.open) {
+        activePortal.open = true;
+        audio.sfxPortal();
+        spawnSparkles(activePortal.x + 7, activePortal.y + 12, "#fde047", 18);
+      }
+    }
+
+    function startCutscene(cutsceneIdx) {
+      activeCutsceneIdx = cutsceneIdx;
+      cutsceneStartTime = performance.now();
+      lastCutsceneAct = -1;
+      gameState = "CUTSCENE";
+
+      document.getElementById("title-screen").classList.add("hidden");
+      document.getElementById("hud-overlay").classList.add("hidden");
+      document.getElementById("mobile-controls").classList.add("hidden");
+      document.getElementById("birthday-screen").classList.add("hidden");
+      document.getElementById("cutscene-screen").classList.remove("hidden");
+
+      const item = storyData.cutscenes[cutsceneIdx] || DEFAULT_STORY.cutscenes[cutsceneIdx];
+      document.getElementById("cutscene-badge").textContent = item.title;
+      document.getElementById("cutscene-text").textContent = item.text;
+      document.getElementById("cutscene-progress").textContent = `${cutsceneIdx} / 13`;
+    }
+
+    function advanceFromCutscene() {
+      document.getElementById("cutscene-screen").classList.add("hidden");
+      if (activeCutsceneIdx >= 13) {
+        gameState = "BIRTHDAY";
+        updateDynamicTexts();
+        document.getElementById("birthday-screen").classList.remove("hidden");
+        audio.sfxPortal();
+        return;
+      }
+
+      gameState = "PLAYING";
+      document.getElementById("hud-overlay").classList.remove("hidden");
+      document.getElementById("mobile-controls").classList.remove("hidden");
+      loadStage(activeCutsceneIdx);
+    }
+
+    // Keyboard & Touch Input
+    const keys = { left: false, right: false };
+
+    function triggerJump() {
+      if (gameState !== "PLAYING") return;
+      if (player.jumpsLeft > 0) {
+        player.vy = player.jumpPower;
+        player.onGround = false;
+        player.standingPlatform = null;
+        player.jumpsLeft--;
+        audio.sfxJump();
+        spawnSparkles(player.x + 7, player.y + 18, "#fbcfe8", 6);
+      }
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        if (gameState === "PLAYING") {
+          e.preventDefault();
+          triggerJump();
+        }
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+    });
+
+    window.addEventListener("blur", () => {
+      keys.left = false;
+      keys.right = false;
+    });
+
+    // Mobile Touch Bindings
+    const bindTouchBtn = (id, keyName) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        keys[keyName] = true;
+      }, { passive: false });
+      const release = (e) => {
+        e.preventDefault();
+        keys[keyName] = false;
+      };
+      el.addEventListener("touchend", release, { passive: false });
+      el.addEventListener("touchcancel", release, { passive: false });
+    };
+    bindTouchBtn("ctrl-left", "left");
+    bindTouchBtn("ctrl-right", "right");
+    document.getElementById("ctrl-jump").addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      triggerJump();
+    }, { passive: false });
+
+    function respawnPlayer(st) {
+      audio.sfxHit();
+      player.x = st.spawn.x;
+      player.y = st.spawn.y;
+      player.vx = 0;
+      player.vy = 0;
+      player.onGround = false;
+      player.standingPlatform = null;
+      player.jumpsLeft = 2;
+    }
+
+    function updateGameplay() {
+      const st = STAGES[currentStageIdx];
+
+      // 1. Update Moving & Fragile Platforms
+      activePlatforms.forEach((p) => {
+        const prevX = p.x;
+        const prevY = p.y;
+
+        if (p.moveX) {
+          p.phase += p.speed;
+          p.x = p.baseX + Math.sin(p.phase) * p.moveX;
+        }
+        if (p.moveY) {
+          p.phase += p.speed;
+          p.y = p.baseY + Math.sin(p.phase) * p.moveY;
+        }
+
+        p.dx = p.x - prevX;
+        p.dy = p.y - prevY;
+
+        if (p.fragile) {
+          if (p.broken) {
+            p.respawnTimer--;
+            if (p.respawnTimer <= 0) {
+              p.broken = false;
+              p.breakTimer = 0;
+            }
+          } else if (p.breakTimer > 0) {
+            p.breakTimer++;
+            if (p.breakTimer > 30) {
+              p.broken = true;
+              p.respawnTimer = 110;
+              spawnSparkles(p.x + p.w / 2, p.y + 4, "#fde047", 8);
+            }
+          }
+        }
+      });
+
+      // Carry player smoothly with moving platform underneath
+      if (player.onGround && player.standingPlatform && !player.standingPlatform.broken) {
+        player.x += player.standingPlatform.dx;
+        player.y += player.standingPlatform.dy;
+      }
+
+      // 2. Horizontal Movement
+      if (keys.left) {
+        player.vx = -player.speed;
+        player.facing = -1;
+        player.walkCycle += 0.16;
+      } else if (keys.right) {
+        player.vx = player.speed;
+        player.facing = 1;
+        player.walkCycle += 0.16;
+      } else {
+        player.vx *= 0.72;
+        if (Math.abs(player.vx) < 0.05) player.vx = 0;
+      }
+
+      player.x += player.vx;
+      if (player.x < 4) player.x = 4;
+      if (player.x + player.w > logicalWidth - 4) player.x = logicalWidth - 4 - player.w;
+
+      // 3. Wind Zones
+      activeWindZones.forEach((wz) => {
+        if (
+          player.x + player.w > wz.x &&
+          player.x < wz.x + wz.w &&
+          player.y + player.h > wz.y &&
+          player.y < wz.y + wz.h
+        ) {
+          player.vy += wz.force;
+          if (player.vy < -2.6) player.vy = -2.6;
+        }
+      });
+
+      // 4. Gravity & Platform Collisions
+      const prevBottom = player.y + player.h;
+      player.vy += player.gravity;
+      if (player.vy > 4.5) player.vy = 4.5;
+      player.y += player.vy;
+
+      player.onGround = false;
+      player.standingPlatform = null;
+
+      if (player.vy >= 0) {
+        for (const p of activePlatforms) {
+          if (p.broken) continue;
+          const withinX = player.x + player.w - 2 > p.x && player.x + 2 < p.x + p.w;
+          const currBottom = player.y + player.h;
+          if (withinX && prevBottom <= p.y - p.dy + 6 && currBottom >= p.y) {
+            player.y = p.y - player.h;
+            player.vy = 0;
+            player.onGround = true;
+            player.jumpsLeft = 2;
+            player.standingPlatform = p;
+            if (p.fragile && p.breakTimer === 0) {
+              p.breakTimer = 1;
+            }
+            break;
+          }
+        }
+      }
+
+      // Fall Respawn
+      if (player.y > logicalHeight + 20) {
+        respawnPlayer(st);
+      }
+
+      // 5. Hazards
+      for (const h of activeHazards) {
+        if (
+          player.x + player.w - 3 > h.x &&
+          player.x + 3 < h.x + h.w &&
+          player.y + player.h - 2 > h.y &&
+          player.y + 4 < h.y + 8
+        ) {
+          spawnSparkles(player.x + 7, player.y + 9, "#f43f5e", 10);
+          respawnPlayer(st);
+          break;
+        }
+      }
+
+      // 6. Memory Shards Collection
+      for (const s of activeShards) {
+        if (s.collected) continue;
+        const dx = player.x + player.w / 2 - s.x;
+        const dy = player.y + player.h / 2 - s.y;
+        if (Math.hypot(dx, dy) < 15) {
+          s.collected = true;
+          audio.sfxShard();
+          spawnSparkles(s.x, s.y, "#fde047", 14);
+          updateShardHUD();
+        }
+      }
+
+      // 7. Golden Hourglass Portal Completion
+      if (activePortal.open) {
+        const pdx = player.x + player.w / 2 - (activePortal.x + 7);
+        const pdy = player.y + player.h / 2 - (activePortal.y + 12);
+        if (Math.hypot(pdx, pdy) < 18) {
+          audio.sfxPortal();
+          startCutscene(currentStageIdx + 1);
+        }
+      }
+    }
+
+    function renderGameplay() {
+      const st = STAGES[currentStageIdx];
+
+      // Sky Gradient (cached)
+      ctx.fillStyle = getSkyGradient(st.skyTop, st.skyBot);
+      ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+
+      // Background Stars
+      stars.forEach((s) => {
+        const alpha = 0.35 + 0.65 * Math.abs(Math.sin(frameTick * 0.04 + s.twinkle));
+        ctx.fillStyle = `rgba(255, 250, 230, ${alpha})`;
+        ctx.fillRect(Math.round(s.x % logicalWidth), Math.round(s.y), s.size, s.size);
+      });
+
+      // Wind Zones
+      activeWindZones.forEach((wz) => {
+        ctx.fillStyle = "rgba(186, 230, 253, 0.12)";
+        ctx.fillRect(wz.x, wz.y, wz.w, wz.h);
+        for (let i = 0; i < 4; i++) {
+          const wy = wz.y + wz.h - ((frameTick * 1.2 + i * 35) % wz.h);
+          drawPixelRect(wz.x + 6 + i * 9, wy, 2, 8, "rgba(224, 242, 254, 0.5)");
+        }
+      });
+
+      // Platforms
+      activePlatforms.forEach((p) => {
+        if (p.broken) {
+          ctx.strokeStyle = "rgba(253, 224, 71, 0.3)";
+          ctx.strokeRect(Math.round(p.x), Math.round(p.y), Math.round(p.w), Math.round(p.h));
+          return;
+        }
+        const shakeX = p.fragile && p.breakTimer > 0 ? Math.sin(frameTick * 0.9) * 1.5 : 0;
+        drawPixelRect(p.x + shakeX, p.y + 3, p.w, p.h - 3, p.fragile ? "#b45309" : st.platBody);
+        drawPixelRect(p.x + shakeX, p.y, p.w, 4, p.fragile ? "#fde047" : st.platTop);
+      });
+
+      // Hazards (Crystal Spikes)
+      activeHazards.forEach((h) => {
+        for (let sx = 0; sx < h.w; sx += 8) {
+          drawPixelRect(h.x + sx + 2, h.y, 4, 8, "#f43f5e");
+          drawPixelRect(h.x + sx + 3, h.y - 2, 2, 3, "#fda4af");
+        }
+      });
+
+      // Memory Shards
+      activeShards.forEach((s) => {
+        if (!s.collected) drawMemoryShard(s.x, s.y, frameTick);
+      });
+
+      // Golden Hourglass Portal
+      drawGoldenHourglass(activePortal.x, activePortal.y, activePortal.open, frameTick);
+
+      // Player Character
+      drawPixelHeroine(player.x, player.y, player.facing, player.walkCycle, activePortal.open);
+
+      // Drifting Petals
+      for (let i = 0; i < petals.length; i++) {
+        const pt = petals[i];
+        drawPixelRect(pt.x, pt.y, 2, 2, pt.color);
+      }
+
+      // Sparkle Particles
+      for (let i = 0; i < sparkles.length; i++) {
+        const sp = sparkles[i];
+        drawPixelRect(sp.x, sp.y, 2, 2, sp.color);
+      }
+    }
+
+    function renderTitleBackdrop() {
+      ctx.fillStyle = getSkyGradient("#0b0616", "#2a1147");
+      ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+
+      stars.forEach((s) => {
+        const alpha = 0.3 + 0.7 * Math.abs(Math.sin(frameTick * 0.03 + s.twinkle));
+        ctx.fillStyle = `rgba(254, 240, 138, ${alpha})`;
+        ctx.fillRect(Math.round(s.x % logicalWidth), Math.round(s.y), s.size, s.size);
+      });
+
+      for (let i = 0; i < petals.length; i++) {
+        const pt = petals[i];
+        drawPixelRect(pt.x, pt.y, 2, 2, pt.color);
+      }
+    }
+
+    const FIXED_STEP_MS = 1000 / 60;
+    let lastFrameTime = 0;
+    let accumulator = 0;
+    let lastCutsceneAct = -1;
+    const cutsceneBeatTagEl = document.getElementById("cutscene-beat-tag");
+
+    function stepSimulation() {
+      frameTick++;
+      if (gameState === "PLAYING") {
+        updateGameplay();
+      }
+
+      if (screenFlash > 0) screenFlash = Math.max(0, screenFlash - 0.03);
+
+      // Advance drifting petals at fixed 60Hz rate
+      const sway = gameState === "PLAYING";
+      for (let i = 0; i < petals.length; i++) {
+        const pt = petals[i];
+        pt.x += pt.vx + (sway ? Math.sin(frameTick * 0.03 + pt.phase) * 0.15 : 0);
+        pt.y += pt.vy;
+        if (pt.x < -5) pt.x = logicalWidth + 5;
+        if (pt.y > logicalHeight + 5) {
+          pt.y = -5;
+          pt.x = Math.random() * logicalWidth;
+        }
+      }
+
+      // Advance sparkle particles at fixed 60Hz rate
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const sp = sparkles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.life--;
+        if (sp.life <= 0) {
+          sparkles.splice(i, 1);
+        }
+      }
+    }
+
+    function gameLoop(now) {
+      if (!lastFrameTime) lastFrameTime = now;
+      const dt = Math.min(100, Math.max(0, now - lastFrameTime));
+      lastFrameTime = now;
+      accumulator += dt;
+
+      while (accumulator >= FIXED_STEP_MS) {
+        stepSimulation();
+        accumulator -= FIXED_STEP_MS;
+      }
+
+      // Fill entire viewport background smoothly so letterbox margins blend seamlessly
+      ctx.fillStyle = "#0b0614";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(viewScale, viewScale);
+
+      if (gameState === "GATE") {
+        drawTrailerBackdrop("#0d061c", "#2a1047");
+      } else if (gameState === "TRAILER") {
+        renderTrailer(now - trailerStartTime);
+      } else if (gameState === "FINALE") {
+        renderFinale();
+      } else if (gameState === "TITLE" || gameState === "BIRTHDAY") {
+        renderTitleBackdrop();
+      } else if (gameState === "CUTSCENE") {
+        const elapsed = now - cutsceneStartTime;
+        const cycleElapsed = elapsed % CUTSCENE_DURATION_MS;
+        const progress = cycleElapsed / CUTSCENE_DURATION_MS;
+        const act = progress < 0.34 ? 1 : progress < 0.68 ? 2 : 3;
+
+        drawCutsceneIllustration(activeCutsceneIdx, elapsed);
+
+        if (act !== lastCutsceneAct) {
+          lastCutsceneAct = act;
+          cutsceneBeatTagEl.textContent =
+            act === 1 ? "Act I • Crossing Paths" : act === 2 ? "Act II • Silent Oath" : "Act III • Under the Stars";
+        }
+      } else if (gameState === "PLAYING") {
+        renderGameplay();
+      }
+
+      if (screenFlash > 0) {
+        ctx.fillStyle = `rgba(255, 245, 220, ${screenFlash})`;
+        ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+      }
+
+      ctx.restore();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // ============================================================================
+    // 8B. CINEMATIC TRAILER & SHATTERED SEAL COUNTDOWN
+    // ============================================================================
+    const trailerSubtitleBar = document.getElementById("subtitle-bar");
+    const trailerSubtitleText = document.getElementById("subtitle-text");
+    const trailerActLabel = document.getElementById("trailer-act-label");
+    const trailerProgressFill = document.getElementById("trailer-progress-fill");
+    const finaleOverlayEl = document.getElementById("finale-overlay");
+
+    function drawTrailerBackdrop(topCol, botCol) {
+      ctx.fillStyle = getSkyGradient(topCol, botCol);
+      ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+
+      stars.forEach((s) => {
+        const a = 0.3 + 0.7 * Math.abs(Math.sin(frameTick * 0.035 + s.twinkle));
+        ctx.fillStyle = `rgba(255, 250, 225, ${a})`;
+        ctx.fillRect(Math.round(s.x % logicalWidth), Math.round(s.y), s.size, s.size);
+      });
+
+      ctx.fillStyle = "rgba(254, 240, 138, 0.12)";
+      ctx.beginPath();
+      ctx.arc(logicalWidth - 68, 44, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(logicalWidth - 68, 44, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = topCol;
+      ctx.beginPath();
+      ctx.arc(logicalWidth - 64, 41, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let i = 0; i < petals.length; i++) {
+        drawPixelRect(petals[i].x, petals[i].y, 2, 2, petals[i].color);
+      }
+    }
+
+    function drawShardPolygon(cx, cy, size, rot, color, glowAlpha = 0.25) {
+      ctx.save();
+      ctx.translate(Math.round(cx), Math.round(cy));
+      ctx.rotate(rot);
+
+      ctx.fillStyle = color === "#fde047" ? `rgba(253,224,71,${glowAlpha})` : `rgba(244,114,182,${glowAlpha})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 1.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, -size);
+      ctx.lineTo(size * 0.65, -size * 0.2);
+      ctx.lineTo(size * 0.4, size * 0.85);
+      ctx.lineTo(-size * 0.55, size * 0.5);
+      ctx.lineTo(-size * 0.7, -size * 0.35);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 0.7);
+      ctx.lineTo(size * 0.3, -size * 0.1);
+      ctx.lineTo(-size * 0.1, size * 0.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function startTrailer() {
+      gameState = "TRAILER";
+      trailerStartTime = performance.now();
+      shatterTriggered = false;
+      document.getElementById("intro-gate").classList.add("hidden");
+      finaleOverlayEl.classList.add("hidden");
+      trailerSubtitleBar.classList.remove("hidden");
+      document.getElementById("btn-skip-trailer").classList.remove("hidden");
+      audio.startBGM();
+    }
+
+    function enterFinale() {
+      gameState = "FINALE";
+      trailerSubtitleBar.classList.add("hidden");
+      document.getElementById("btn-skip-trailer").classList.add("hidden");
+      trailerActLabel.textContent = trailerUnlocked ? "Seal Opened • Enter" : "Countdown • Dec 20";
+      finaleOverlayEl.classList.remove("hidden");
+    }
+
+    function enterGameTitle() {
+      gameState = "TITLE";
+      document.getElementById("trailer-hud").classList.add("hidden");
+      document.getElementById("intro-gate").classList.add("hidden");
+      trailerSubtitleBar.classList.add("hidden");
+      finaleOverlayEl.classList.add("hidden");
+      document.getElementById("title-screen").classList.remove("hidden");
+      audio.sfxPortal();
+    }
+
+    function checkCountdown() {
+      const diff = TARGET_DATE.getTime() - Date.now();
+      const isNowUnlocked = FORCE_PREVIEW_UNLOCK || diff <= 0;
+
+      if (isNowUnlocked && !trailerUnlocked) {
+        trailerUnlocked = true;
+        document.getElementById("countdown-section").classList.add("hidden");
+        document.getElementById("unlocked-section").classList.remove("hidden");
+        document.getElementById("locked-hint").classList.add("hidden");
+        document.getElementById("seal-status-badge").textContent = "The Seal Has Mended";
+        if (gameState === "FINALE" && !unlockNotified) {
+          unlockNotified = true;
+          screenFlash = 0.7;
+          audio.sfxPortal();
+          trailerActLabel.textContent = "Seal Opened • Enter";
+        }
+      } else if (!isNowUnlocked) {
+        const totalSec = Math.floor(diff / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        document.getElementById("cd-days").textContent = String(days).padStart(2, "0");
+        document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
+        document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
+        document.getElementById("cd-secs").textContent = String(secs).padStart(2, "0");
+      }
+    }
+    setInterval(checkCountdown, 250);
+    checkCountdown();
+
+    function renderTrailer(elapsed) {
+      const p = Math.min(1, elapsed / TRAILER_DURATION_MS);
+      trailerProgressFill.style.width = `${(p * 100).toFixed(1)}%`;
+
+      const cx = logicalWidth / 2;
+      const groundY = 172;
+
+      if (p < 0.36) {
+        const localP = p / 0.36;
+        trailerActLabel.textContent = "Act I • The Quiet Oath";
+        trailerSubtitleText.textContent = "Thirteen cycles inscribed beneath silent constellations...";
+        drawTrailerBackdrop("#120724", "#3b1559");
+
+        drawPixelRect(0, groundY, logicalWidth, logicalHeight - groundY, "#1a0e30");
+        drawPixelRect(0, groundY, logicalWidth, 3, "#f472b6");
+        drawPixelRect(cx - 5, groundY - 46, 10, 46, "#4a2511");
+        ctx.fillStyle = "#f9a8d4";
+        ctx.beginPath();
+        ctx.arc(cx, groundY - 52, 26, 0, Math.PI * 2);
+        ctx.arc(cx - 18, groundY - 44, 18, 0, Math.PI * 2);
+        ctx.arc(cx + 18, groundY - 44, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        const walkDist = Math.max(0, (1 - localP * 1.45) * 58);
+        drawPixelHeroine(cx - 24 - walkDist, groundY - 18, 1, frameTick * 0.15, localP > 0.72);
+        drawPixelCompanion(cx + 12 + walkDist, groundY - 18, -1, frameTick * 0.15, localP > 0.72);
+      } else if (p < 0.72) {
+        const localP = (p - 0.36) / 0.36;
+        trailerActLabel.textContent = "Act II • Thirteen Trials";
+        trailerSubtitleText.textContent = "Across shattered stone, rising winds, and drifting starlight...";
+        drawTrailerBackdrop("#07142b", "#1e1b4b");
+
+        const shift = localP * 70;
+        drawPixelRect(40 - shift * 0.3, 195, 76, 12, "#312e81");
+        drawPixelRect(40 - shift * 0.3, 195, 76, 3, "#7dd3fc");
+
+        const plat2Y = 160 + Math.sin(frameTick * 0.08) * 10;
+        drawPixelRect(150, plat2Y, 68, 12, "#4c1d95");
+        drawPixelRect(150, plat2Y, 68, 3, "#f472b6");
+
+        drawPixelRect(265, 132, 74, 12, "#312e81");
+        drawPixelRect(265, 132, 74, 3, "#fde047");
+
+        drawPixelRect(285, 124, 4, 8, "#f43f5e");
+        drawPixelRect(293, 124, 4, 8, "#f43f5e");
+
+        const jumpArc = Math.abs(Math.sin(localP * Math.PI * 3)) * 28;
+        drawPixelHeroine(110 + localP * 155, 145 - jumpArc, 1, frameTick * 0.2, false);
+        drawGoldenHourglass(380, 102, true, frameTick);
+      } else {
+        const localP = (p - 0.72) / 0.28;
+        trailerActLabel.textContent = "Act III • The Shattered Seal";
+        trailerSubtitleText.textContent = "Until the fragments mend on December 20...";
+        drawTrailerBackdrop("#170629", "#581c87");
+
+        if (localP < 0.35) {
+          const shake = Math.sin(frameTick * 1.3) * 2;
+          drawGoldenHourglass(cx - 7 + shake, logicalHeight * 0.42 - 12, true, frameTick);
+        } else {
+          if (!shatterTriggered) {
+            shatterTriggered = true;
+            screenFlash = 0.85;
+            audio.sfxShatter();
+          }
+          const burst = Math.min(1, (localP - 0.35) / 0.65);
+          shatteredShards.forEach((s) => {
+            const sx = cx + s.burstVx * burst * 52;
+            const sy = logicalHeight * 0.42 + s.burstVy * burst * 38;
+            drawShardPolygon(sx, sy, s.size, s.rot + frameTick * s.rotSpeed, s.color, 0.28);
+          });
+        }
+      }
+
+      drawPixelRect(0, 0, logicalWidth, 18, "#040208");
+      drawPixelRect(0, logicalHeight - 18, logicalWidth, 18, "#040208");
+
+      if (elapsed >= TRAILER_DURATION_MS) {
+        enterFinale();
+      }
+    }
+
+    function renderFinale() {
+      drawTrailerBackdrop("#120624", "#3b0764");
+      const cx = logicalWidth / 2;
+      const cy = logicalHeight * 0.42;
+
+      if (trailerUnlocked) {
+        drawGoldenHourglass(cx - 7, cy - 12, true, frameTick);
+        shatteredShards.forEach((s) => {
+          const orbitAng = s.baseAngle + frameTick * 0.025;
+          const sx = cx + Math.cos(orbitAng) * 34;
+          const sy = cy + Math.sin(orbitAng) * 18;
+          drawShardPolygon(sx, sy, s.size * 0.75, s.rot + frameTick * s.rotSpeed, s.color, 0.35);
+        });
+      } else {
+        ctx.strokeStyle = "rgba(244, 114, 182, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 24 + Math.sin(frameTick * 0.05) * 2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.globalAlpha = 0.45;
+        drawGoldenHourglass(cx - 7, cy - 12, false, frameTick);
+        ctx.globalAlpha = 1;
+
+        shatteredShards.forEach((s) => {
+          const ang = s.baseAngle + frameTick * 0.006;
+          const hover = Math.sin(frameTick * 0.05 + s.pulseOffset) * 4;
+          s.x = cx + Math.cos(ang) * (s.baseDist + 14);
+          s.y = cy + Math.sin(ang) * (s.baseDist * 0.52) + hover;
+          const glow = s.pingTimer > 0 ? 0.6 : 0.22;
+          if (s.pingTimer > 0) s.pingTimer--;
+          drawShardPolygon(s.x, s.y, s.size, s.rot + frameTick * s.rotSpeed, s.color, glow);
+        });
+      }
+
+      drawPixelRect(0, 0, logicalWidth, 14, "#040208");
+      drawPixelRect(0, logicalHeight - 14, logicalWidth, 14, "#040208");
+    }
+
+    // ============================================================================
+    // 9. UI BUTTONS, MODALS & INITIALIZATION
+    // ============================================================================
+    function showToast(msg) {
+      const toast = document.getElementById("toast-msg");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 2500);
+    }
+
+    function buildStageGrid() {
+      const grid = document.getElementById("stage-grid");
+      grid.innerHTML = "";
+      for (let i = 0; i < 13; i++) {
+        const btn = document.createElement("button");
+        btn.className =
+          "pixel-box py-2.5 text-center font-bold text-xs text-pink-200 hover:text-amber-300 hover:border-amber-300 transition cursor-pointer";
+        btn.textContent = `Cycle ${i + 1}`;
+        btn.onclick = () => {
+          document.getElementById("stage-modal").classList.add("hidden");
+          startCutscene(i);
+        };
+        grid.appendChild(btn);
+      }
+    }
+
+    async function copyShareableLink() {
+      try {
+        const encoded = encodeBase64Utf8(JSON.stringify(storyData));
+        const baseUrl = window.location.href.split("#")[0];
+        const url = `${baseUrl}#gift=${encoded}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+        } else {
+          const tempInput = document.createElement("input");
+          tempInput.value = url;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand("copy");
+          document.body.removeChild(tempInput);
+        }
+        showToast("Gift link copied! Ready to share ✨");
+      } catch (e) {
+        showToast("Saved locally!");
+      }
+    }
+
+    // Trailer & Countdown Event Listeners
+    canvas.addEventListener("click", (e) => {
+      if (gameState !== "FINALE") return;
+      const rect = canvas.getBoundingClientRect();
+      const lx = (e.clientX - rect.left - offsetX) / viewScale;
+      const ly = (e.clientY - rect.top - offsetY) / viewScale;
+
+      if (trailerUnlocked && Math.hypot(lx - logicalWidth / 2, ly - logicalHeight * 0.42) < 36) {
+        enterGameTitle();
+        return;
+      }
+
+      for (const s of shatteredShards) {
+        if (Math.hypot(lx - s.x, ly - s.y) < 16) {
+          s.pingTimer = 24;
+          s.rotSpeed = -s.rotSpeed * 1.4;
+          audio.sfxShardPing();
+          break;
+        }
+      }
+    });
+
+    document.getElementById("btn-play-trailer").addEventListener("click", startTrailer);
+    document.getElementById("btn-skip-trailer").addEventListener("click", enterFinale);
+    document.getElementById("btn-replay-trailer").addEventListener("click", startTrailer);
+    document.getElementById("btn-enter-chronicle").addEventListener("click", enterGameTitle);
+    document.getElementById("btn-trailer-audio").addEventListener("click", () => {
+      audio.enabled = !audio.enabled;
+      if (audio.enabled) audio.startBGM();
+      document.getElementById("tr-icon-on").classList.toggle("hidden", !audio.enabled);
+      document.getElementById("tr-icon-off").classList.toggle("hidden", audio.enabled);
+      document.getElementById("icon-sound-on").classList.toggle("hidden", !audio.enabled);
+      document.getElementById("icon-sound-off").classList.toggle("hidden", audio.enabled);
+    });
+
+    // Game Event Listeners
+    document.getElementById("btn-start-game").addEventListener("click", () => {
+      audio.startBGM();
+      startCutscene(0);
+    });
+
+    document.getElementById("btn-next-cutscene").addEventListener("click", () => {
+      advanceFromCutscene();
+    });
+
+    document.getElementById("btn-skip-cutscene").addEventListener("click", () => {
+      advanceFromCutscene();
+    });
+
+    document.getElementById("btn-replay-all").addEventListener("click", () => {
+      startCutscene(0);
+    });
+
+    document.getElementById("btn-share-gift-final").addEventListener("click", () => {
+      copyShareableLink();
+    });
+
+    document.getElementById("btn-audio-toggle").addEventListener("click", () => {
+      audio.enabled = !audio.enabled;
+      if (audio.enabled) audio.startBGM();
+      document.getElementById("icon-sound-on").classList.toggle("hidden", !audio.enabled);
+      document.getElementById("icon-sound-off").classList.toggle("hidden", audio.enabled);
+    });
+
+    document.getElementById("btn-stage-select").addEventListener("click", () => {
+      buildStageGrid();
+      document.getElementById("stage-modal").classList.remove("hidden");
+    });
+
+    document.getElementById("btn-close-stage-modal").addEventListener("click", () => {
+      document.getElementById("stage-modal").classList.add("hidden");
+    });
+
+    // Boot Application
+    window.addEventListener("load", () => {
+      loadCustomization();
+      updateDynamicTexts();
+      requestAnimationFrame(gameLoop);
+    });
+  </script>
+</body>
+</html>
