@@ -267,12 +267,13 @@
       </div>
 
       <div id="unlocked-section" class="hidden w-full flex flex-col items-center gap-3">
-        <p class="text-xs sm:text-sm text-amber-200 font-semibold">
-          The fragments have mended. The 13 Cycles await you.
+        <p id="hold-clock-hint" class="text-xs sm:text-sm text-amber-200 font-semibold">
+          Press &amp; hold the Clock above (or below) to gather the 13 fragments.
         </p>
         <button id="btn-enter-chronicle"
-          class="pixel-btn-gold inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl text-sm sm:text-base font-extrabold text-white cursor-pointer">
-          ✦ Enter the Chronicle ➔
+          class="relative overflow-hidden pixel-btn-gold inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl text-sm sm:text-base font-extrabold text-white cursor-pointer select-none">
+          <span id="hold-btn-fill" class="absolute inset-y-0 left-0 bg-white/30 w-0 pointer-events-none transition-none"></span>
+          <span class="relative z-10">✦ Hold the Clock ✦</span>
         </button>
       </div>
 
@@ -2371,6 +2372,49 @@
       ctx.restore();
     }
 
+    function drawCelestialClock(cx, cy, scale, tickElapsed, alpha = 1, shake = 0) {
+      const tickInterval = 650;
+      const tickStep = Math.floor(tickElapsed / tickInterval);
+      const tickFrac = (tickElapsed % tickInterval) / tickInterval;
+      const bounce = tickFrac < 0.14 ? Math.sin((tickFrac / 0.14) * Math.PI) * 0.04 : 0;
+      const minuteAngle = (tickStep * Math.PI) / 30 + bounce;
+      const hourAngle = minuteAngle / 12 + Math.PI * 0.18;
+      const gearSpin = tickElapsed * 0.0018;
+      const pendulumSwing = Math.sin(tickElapsed * 0.0048) * 0.24;
+      const jx = shake > 0 ? (Math.random() - 0.5) * shake * 2 : 0;
+      const jy = shake > 0 ? (Math.random() - 0.5) * shake * 2 : 0;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(cx + jx, cy + jy);
+      ctx.scale(scale, scale);
+      ctx.rotate(tickElapsed * 0.00035);
+      ctx.strokeStyle = "rgba(244, 114, 182, 0.35)";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, 36, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 13; i++) {
+        const a = (Math.PI * 2 * i) / 13;
+        ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#f9a8d4";
+        ctx.fillRect(Math.cos(a) * 36 - 1, Math.sin(a) * 36 - 1, 2, 2);
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      CLOCK_PIECES.forEach((piece) => {
+        let rot = 0;
+        let spin = 0;
+        if (piece.type === "minuteHand") rot = minuteAngle;
+        else if (piece.type === "hourHand") rot = hourAngle;
+        else if (piece.type === "pendulum") rot = pendulumSwing;
+        else if (piece.type === "gear") spin = piece.ox < 0 ? gearSpin : -gearSpin * 1.15;
+        drawClockPiece(piece, cx + jx, cy + jy, rot, scale, spin);
+      });
+      ctx.restore();
+    }
+
     function startBirthdayFinale() {
       gameState = "BIRTHDAY";
       updateDynamicTexts();
@@ -2555,39 +2599,7 @@
           ctx.stroke();
         }
 
-        // Outer rotating celestial ring with 13 star nodes
-        ctx.save();
-        ctx.translate(cx, clockY);
-        ctx.scale(clockScale, clockScale);
-        ctx.rotate(tickElapsed * 0.00035);
-        ctx.strokeStyle = "rgba(244, 114, 182, 0.35)";
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.arc(0, 0, 36, 0, Math.PI * 2);
-        ctx.stroke();
-        for (let i = 0; i < 13; i++) {
-          const a = (Math.PI * 2 * i) / 13;
-          ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#f9a8d4";
-          ctx.fillRect(Math.cos(a) * 36 - 1, Math.sin(a) * 36 - 1, 2, 2);
-        }
-        ctx.restore();
-
-        // Crisp stepped tick angle with slight mechanical recoil
-        const bounce = tickFrac < 0.14 ? Math.sin((tickFrac / 0.14) * Math.PI) * 0.04 : 0;
-        const minuteAngle = (tickStep * Math.PI) / 30 + bounce;
-        const hourAngle = minuteAngle / 12 + Math.PI * 0.18;
-        const gearSpin = tickElapsed * 0.0018;
-        const pendulumSwing = Math.sin(tickElapsed * 0.0048) * 0.24;
-
-        CLOCK_PIECES.forEach((piece) => {
-          let rot = 0;
-          let spin = 0;
-          if (piece.type === "minuteHand") rot = minuteAngle;
-          else if (piece.type === "hourHand") rot = hourAngle;
-          else if (piece.type === "pendulum") rot = pendulumSwing;
-          else if (piece.type === "gear") spin = piece.ox < 0 ? gearSpin : -gearSpin * 1.15;
-          drawClockPiece(piece, cx, clockY, rot, clockScale, spin);
-        });
+        drawCelestialClock(cx, clockY, clockScale, tickElapsed, 1, 0);
 
         if (elapsed < 8600) {
           const badge = document.getElementById("bday-phase-badge");
@@ -2842,6 +2854,9 @@
 
         if (localP < 0.35) {
           const shake = Math.sin(frameTick * 1.3) * 2;
+          // Teaser silhouette of the Final Celestial Clock behind the seal
+          const teaserAlpha = 0.28 + 0.12 * Math.sin(frameTick * 0.08);
+          drawCelestialClock(cx, logicalHeight * 0.42, 0.95, elapsed, teaserAlpha, 0);
           drawGoldenHourglass(cx - 7 + shake, logicalHeight * 0.42 - 12, true, frameTick);
         } else {
           if (!shatterTriggered) {
@@ -2850,6 +2865,9 @@
             audio.sfxShatter();
           }
           const burst = Math.min(1, (localP - 0.35) / 0.65);
+          if (burst < 0.45) {
+            drawCelestialClock(cx, logicalHeight * 0.42, 0.95 + burst * 0.25, elapsed, 0.25 * (1 - burst / 0.45), 0);
+          }
           shatteredShards.forEach((s) => {
             const sx = cx + s.burstVx * burst * 52;
             const sy = logicalHeight * 0.42 + s.burstVy * burst * 38;
@@ -2866,19 +2884,111 @@
       }
     }
 
+    let isHoldingClock = false;
+    let clockHoldProgress = 0; // 0 -> 1 while holding
+    let clockShattering = false;
+    let clockShatterStart = 0;
+    let holdTickLastStep = -1;
+
     function renderFinale() {
       drawTrailerBackdrop("#120624", "#3b0764");
       const cx = logicalWidth / 2;
       const cy = logicalHeight * 0.42;
 
       if (trailerUnlocked) {
-        drawGoldenHourglass(cx - 7, cy - 12, true, frameTick);
-        shatteredShards.forEach((s) => {
-          const orbitAng = s.baseAngle + frameTick * 0.025;
-          const sx = cx + Math.cos(orbitAng) * 34;
-          const sy = cy + Math.sin(orbitAng) * 18;
-          drawShardPolygon(sx, sy, s.size * 0.75, s.rot + frameTick * s.rotSpeed, s.color, 0.35);
-        });
+        if (clockShattering) {
+          const sElapsed = performance.now() - clockShatterStart;
+          const burst = Math.min(1, sElapsed / 950);
+
+          // Clock pieces & 13 fragments burst outward as the clock shatters
+          CLOCK_PIECES.forEach((piece) => {
+            const px = cx + piece.sx * burst * 1.15;
+            const py = cy + piece.sy * burst * 1.15;
+            const prot = piece.rot * burst * 1.5;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, 1 - burst);
+            drawClockPiece(piece, px, py, prot, 0.92, burst * 4);
+            ctx.restore();
+          });
+
+          shatteredShards.forEach((s) => {
+            const sx = cx + s.burstVx * burst * 68;
+            const sy = cy + s.burstVy * burst * 52;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, 1 - burst * 0.85);
+            drawShardPolygon(sx, sy, s.size, s.rot + frameTick * s.rotSpeed * 2, s.color, 0.45);
+            ctx.restore();
+          });
+
+          if (sElapsed >= 950) {
+            clockShattering = false;
+            enterGameTitle();
+          }
+        } else {
+          // Update hold progress
+          if (isHoldingClock) {
+            clockHoldProgress = Math.min(1, clockHoldProgress + 0.0085);
+            const step = Math.floor(clockHoldProgress * 8);
+            if (step > holdTickLastStep) {
+              holdTickLastStep = step;
+              audio.sfxClockTick(step >= 6);
+              spawnSparkles(cx + (Math.random() - 0.5) * 24, cy + (Math.random() - 0.5) * 24, "#fde047", 5);
+            }
+            if (clockHoldProgress >= 1) {
+              isHoldingClock = false;
+              clockShattering = true;
+              clockShatterStart = performance.now();
+              screenFlash = 0.92;
+              audio.sfxShatter();
+              spawnSparkles(cx, cy, "#fde047", 36);
+              spawnSparkles(cx, cy, "#f472b6", 24);
+            }
+          } else {
+            clockHoldProgress = Math.max(0, clockHoldProgress - 0.018);
+            holdTickLastStep = Math.floor(clockHoldProgress * 8);
+          }
+
+          const fillEl = document.getElementById("hold-btn-fill");
+          if (fillEl) fillEl.style.width = `${(clockHoldProgress * 100).toFixed(1)}%`;
+
+          // Circular hold progress ring around the clock
+          ctx.strokeStyle = "rgba(253, 224, 71, 0.2)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (clockHoldProgress > 0) {
+            ctx.strokeStyle = "#fde047";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 42, -Math.PI / 2, -Math.PI / 2 + clockHoldProgress * Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Draw the Celestial Clock (trembles as fragments gather into it)
+          const clockSpeed = frameTick * (16 + clockHoldProgress * 55);
+          drawCelestialClock(cx, cy, 0.92 + clockHoldProgress * 0.12, clockSpeed, 0.95, clockHoldProgress * 2.2);
+
+          // 13 Shards spiral inward into the Clock as user holds!
+          const gatherEase = easeInOutCubic(clockHoldProgress);
+          const orbitRadiusX = 48 * (1 - gatherEase);
+          const orbitRadiusY = 26 * (1 - gatherEase);
+          shatteredShards.forEach((s) => {
+            const orbitAng = s.baseAngle + frameTick * (0.024 + gatherEase * 0.08) + gatherEase * 2.4;
+            const sx = cx + Math.cos(orbitAng) * orbitRadiusX;
+            const sy = cy + Math.sin(orbitAng) * orbitRadiusY;
+            if (clockHoldProgress > 0.05) {
+              ctx.strokeStyle = `rgba(253, 224, 71, ${0.28 * gatherEase})`;
+              ctx.lineWidth = 0.7;
+              ctx.beginPath();
+              ctx.moveTo(sx, sy);
+              ctx.lineTo(cx, cy);
+              ctx.stroke();
+            }
+            drawShardPolygon(sx, sy, s.size * (0.75 - gatherEase * 0.35), s.rot + frameTick * s.rotSpeed, s.color, 0.35 + gatherEase * 0.4);
+          });
+        }
       } else {
         ctx.strokeStyle = "rgba(244, 114, 182, 0.35)";
         ctx.lineWidth = 1;
@@ -2886,9 +2996,8 @@
         ctx.arc(cx, cy, 24 + Math.sin(frameTick * 0.05) * 2, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.globalAlpha = 0.45;
-        drawGoldenHourglass(cx - 7, cy - 12, false, frameTick);
-        ctx.globalAlpha = 1;
+        // Faint locked clock silhouette behind the shattered seal
+        drawCelestialClock(cx, cy, 0.88, frameTick * 8, 0.22, 0);
 
         shatteredShards.forEach((s) => {
           const ang = s.baseAngle + frameTick * 0.006;
@@ -2900,6 +3009,14 @@
           drawShardPolygon(s.x, s.y, s.size, s.rot + frameTick * s.rotSpeed, s.color, glow);
         });
       }
+
+      // Render Sparkles in Finale
+      sparkles.forEach((sp) => {
+        ctx.fillStyle = sp.color;
+        ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+        ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.size, sp.size);
+      });
+      ctx.globalAlpha = 1;
 
       drawPixelRect(0, 0, logicalWidth, 14, "#040208");
       drawPixelRect(0, logicalHeight - 14, logicalWidth, 14, "#040208");
@@ -2953,16 +3070,26 @@
     }
 
     // Trailer & Countdown Event Listeners
-    canvas.addEventListener("click", (e) => {
+    const startClockHold = (lx, ly) => {
+      if (gameState !== "FINALE" || !trailerUnlocked || clockShattering) return false;
+      if (lx === undefined || Math.hypot(lx - logicalWidth / 2, ly - logicalHeight * 0.42) < 52) {
+        isHoldingClock = true;
+        audio.init();
+        return true;
+      }
+      return false;
+    };
+    const stopClockHold = () => {
+      isHoldingClock = false;
+    };
+
+    canvas.addEventListener("pointerdown", (e) => {
       if (gameState !== "FINALE") return;
       const rect = canvas.getBoundingClientRect();
       const lx = (e.clientX - rect.left - offsetX) / viewScale;
       const ly = (e.clientY - rect.top - offsetY) / viewScale;
 
-      if (trailerUnlocked && Math.hypot(lx - logicalWidth / 2, ly - logicalHeight * 0.42) < 36) {
-        enterGameTitle();
-        return;
-      }
+      if (startClockHold(lx, ly)) return;
 
       for (const s of shatteredShards) {
         if (Math.hypot(lx - s.x, ly - s.y) < 16) {
@@ -2973,11 +3100,21 @@
         }
       }
     });
+    window.addEventListener("pointerup", stopClockHold);
+    window.addEventListener("pointercancel", stopClockHold);
+
+    const holdBtn = document.getElementById("btn-enter-chronicle");
+    holdBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      startClockHold();
+    });
+    holdBtn.addEventListener("pointerup", stopClockHold);
+    holdBtn.addEventListener("pointerleave", stopClockHold);
+    holdBtn.addEventListener("pointercancel", stopClockHold);
 
     document.getElementById("btn-play-trailer").addEventListener("click", startTrailer);
     document.getElementById("btn-skip-trailer").addEventListener("click", enterFinale);
     document.getElementById("btn-replay-trailer").addEventListener("click", startTrailer);
-    document.getElementById("btn-enter-chronicle").addEventListener("click", enterGameTitle);
     document.getElementById("btn-trailer-audio").addEventListener("click", () => {
       audio.enabled = !audio.enabled;
       if (audio.enabled) audio.startBGM();
