@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -7,14 +8,18 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;800&family=Press+Start+2P&display=swap"
+    rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
       user-select: none;
       -webkit-user-select: none;
     }
-    html, body {
+
+    html,
+    body {
       margin: 0;
       padding: 0;
       width: 100%;
@@ -23,12 +28,41 @@
       background-color: #0b0614;
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
+
     .pixel-font-en {
       font-family: 'Press Start 2P', monospace;
     }
+
     .chronicle-title {
       font-family: 'Cinzel', serif;
     }
+    .star-written-title {
+      font-family: 'Cinzel', serif;
+      color: #fef9c3;
+      text-shadow:
+        0 0 8px rgba(254, 240, 138, 0.95),
+        0 0 20px rgba(244, 114, 182, 0.75),
+        0 0 40px rgba(168, 85, 247, 0.65);
+      letter-spacing: 0.04em;
+    }
+    .star-written-text {
+      color: #fdf4ff;
+      text-shadow:
+        0 0 6px rgba(254, 240, 138, 0.7),
+        0 0 16px rgba(244, 114, 182, 0.5),
+        0 0 30px rgba(139, 92, 246, 0.45);
+    }
+    .star-cursor {
+      display: inline-block;
+      color: #fde047;
+      text-shadow: 0 0 10px #fde047, 0 0 20px #f472b6;
+      animation: starPulse 0.7s ease-in-out infinite alternate;
+    }
+    @keyframes starPulse {
+      from { opacity: 0.45; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1.2); }
+    }
+
     canvas {
       display: block;
       width: 100%;
@@ -36,6 +70,7 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
+
     .pixel-box {
       background: rgba(16, 10, 30, 0.92);
       border: 2px solid #f472b6;
@@ -46,45 +81,54 @@
       border-radius: 12px;
       backdrop-filter: blur(8px);
     }
+
     .pixel-btn {
       background: linear-gradient(180deg, #ec4899 0%, #be185d 100%);
       border: 2px solid #fbcfe8;
       box-shadow: 0 4px 0 #831843, 0 0 15px rgba(236, 72, 153, 0.4);
       transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
+
     .pixel-btn:active {
       transform: translateY(3px);
       box-shadow: 0 1px 0 #831843;
     }
+
     .pixel-btn-gold {
       background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
       border: 2px solid #fef3c7;
       box-shadow: 0 4px 0 #78350f, 0 0 15px rgba(245, 158, 11, 0.4);
       transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
+
     .pixel-btn-gold:active {
       transform: translateY(3px);
       box-shadow: 0 1px 0 #78350f;
     }
+
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
     }
+
     .custom-scroll::-webkit-scrollbar-track {
       background: rgba(20, 10, 36, 0.6);
     }
+
     .custom-scroll::-webkit-scrollbar-thumb {
       background: #f472b6;
       border-radius: 9999px;
     }
   </style>
 </head>
+
 <body class="relative w-full h-full text-white">
 
   <!-- Main Pixel Art Game & Cutscene Canvas -->
   <canvas id="gameCanvas"></canvas>
 
   <!-- Top HUD -->
-  <div id="hud-overlay" class="hidden fixed top-0 left-0 right-0 z-20 p-3 sm:p-4 flex items-center justify-between pointer-events-none">
+  <div id="hud-overlay"
+    class="hidden fixed top-0 left-0 right-0 z-20 p-3 sm:p-4 flex items-center justify-between pointer-events-none">
     <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto">
       <div class="pixel-box px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2">
         <span class="text-amber-300 text-xs sm:text-sm font-bold">Cycle</span>
@@ -101,16 +145,21 @@
         <span id="hud-shards" class="pixel-font-en text-xs sm:text-sm text-amber-300">0/3</span>
       </div>
 
-      <button id="btn-audio-toggle" title="Toggle Music" class="pixel-box p-2 sm:p-2.5 text-pink-200 hover:text-white active:scale-95 transition">
-        <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+      <button id="btn-audio-toggle" title="Toggle Music"
+        class="pixel-box p-2 sm:p-2.5 text-pink-200 hover:text-white active:scale-95 transition">
+        <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2"
+          viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
         </svg>
-        <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+        <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-gray-400" fill="none" stroke="currentColor"
+          stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
         </svg>
       </button>
 
-      <button id="btn-stage-select" title="Cycle Select" class="pixel-box p-2 sm:p-2.5 text-amber-200 hover:text-white active:scale-95 transition text-xs font-bold">
+      <button id="btn-stage-select" title="Cycle Select"
+        class="pixel-box p-2 sm:p-2.5 text-amber-200 hover:text-white active:scale-95 transition text-xs font-bold">
         Cycles
       </button>
     </div>
@@ -126,16 +175,20 @@
     </div>
 
     <div class="flex items-center gap-2 pointer-events-auto">
-      <button id="btn-trailer-audio" title="Toggle Sound" class="pixel-box p-2 rounded-full text-pink-200 hover:text-white cursor-pointer transition">
+      <button id="btn-trailer-audio" title="Toggle Sound"
+        class="pixel-box p-2 rounded-full text-pink-200 hover:text-white cursor-pointer transition">
         <svg id="tr-icon-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
         </svg>
-        <svg id="tr-icon-off" class="w-4 h-4 hidden text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+        <svg id="tr-icon-off" class="w-4 h-4 hidden text-gray-400" fill="none" stroke="currentColor" stroke-width="2"
+          viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
         </svg>
       </button>
 
-      <button id="btn-skip-trailer" class="pixel-box px-3.5 py-1.5 rounded-full text-xs font-bold text-pink-200 hover:text-white cursor-pointer transition">
+      <button id="btn-skip-trailer"
+        class="pixel-box px-3.5 py-1.5 rounded-full text-xs font-bold text-pink-200 hover:text-white cursor-pointer transition">
         Skip to Countdown ⏭
       </button>
     </div>
@@ -145,42 +198,50 @@
   <div id="intro-gate" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#06030c]/88 backdrop-blur-md">
     <div class="pixel-box max-w-md w-full p-7 rounded-2xl text-center flex flex-col items-center gap-4">
       <div class="text-xs tracking-[0.25em] uppercase text-pink-300 font-bold">✦ 13 Cycles Chronicle ✦</div>
-      <h1 class="chronicle-title text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-amber-200 to-pink-300">
+      <h1
+        class="chronicle-title text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-amber-200 to-pink-300">
         With You Once More
       </h1>
       <p class="text-xs sm:text-sm text-purple-200/90 leading-relaxed">
         A quiet oath etched in starlight. Watch the trailer before the shattered seal opens on December 20.
       </p>
-      <button id="btn-play-trailer" class="pixel-btn px-7 py-3 rounded-xl text-sm sm:text-base font-extrabold text-white cursor-pointer mt-1">
+      <button id="btn-play-trailer"
+        class="pixel-btn px-7 py-3 rounded-xl text-sm sm:text-base font-extrabold text-white cursor-pointer mt-1">
         ▶ Watch Trailer
       </button>
     </div>
   </div>
 
   <!-- Cinematic Subtitle Bar (During Trailer Acts 1-3) -->
-  <div id="subtitle-bar" class="hidden fixed bottom-10 left-0 right-0 z-30 px-4 flex flex-col items-center pointer-events-none">
+  <div id="subtitle-bar"
+    class="hidden fixed bottom-10 left-0 right-0 z-30 px-4 flex flex-col items-center pointer-events-none">
     <div class="pixel-box max-w-2xl w-full px-5 py-3.5 rounded-xl text-center">
       <p id="subtitle-text" class="chronicle-title text-sm sm:text-lg text-amber-100 tracking-wide leading-relaxed"></p>
       <div class="w-full h-1 bg-purple-950/90 rounded-full mt-3 overflow-hidden">
-        <div id="trailer-progress-fill" class="h-full bg-gradient-to-r from-pink-400 via-amber-300 to-pink-400 w-0"></div>
+        <div id="trailer-progress-fill" class="h-full bg-gradient-to-r from-pink-400 via-amber-300 to-pink-400 w-0">
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Finale Overlay: Shattered Pieces + Countdown to Dec 20 -->
-  <div id="finale-overlay" class="hidden fixed inset-0 z-30 flex flex-col items-center justify-between py-16 px-4 pointer-events-none">
+  <div id="finale-overlay"
+    class="hidden fixed inset-0 z-30 flex flex-col items-center justify-between py-16 px-4 pointer-events-none">
     <div class="text-center mt-2">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-300/40 text-amber-200 text-[11px] font-bold tracking-widest uppercase mb-2">
+      <div
+        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-300/40 text-amber-200 text-[11px] font-bold tracking-widest uppercase mb-2">
         <span>✦</span>
         <span id="seal-status-badge">The Seal Is Fractured</span>
         <span>✦</span>
       </div>
-      <h2 class="chronicle-title text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-pink-200 to-amber-300 drop-shadow">
+      <h2
+        class="chronicle-title text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-pink-200 to-amber-300 drop-shadow">
         With You Once More
       </h2>
     </div>
 
-    <div class="pixel-box max-w-lg w-full p-5 sm:p-6 rounded-2xl text-center flex flex-col items-center gap-4 pointer-events-auto">
+    <div
+      class="pixel-box max-w-lg w-full p-5 sm:p-6 rounded-2xl text-center flex flex-col items-center gap-4 pointer-events-auto">
       <div id="countdown-section" class="w-full flex flex-col items-center gap-2.5">
         <p class="text-xs text-pink-200/90 font-semibold tracking-wide">
           The shattered fragments converge on <span class="text-amber-300 font-bold">December 20</span>
@@ -209,7 +270,8 @@
         <p class="text-xs sm:text-sm text-amber-200 font-semibold">
           The fragments have mended. The 13 Cycles await you.
         </p>
-        <button id="btn-enter-chronicle" class="pixel-btn-gold inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl text-sm sm:text-base font-extrabold text-white cursor-pointer">
+        <button id="btn-enter-chronicle"
+          class="pixel-btn-gold inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl text-sm sm:text-base font-extrabold text-white cursor-pointer">
           ✦ Enter the Chronicle ➔
         </button>
       </div>
@@ -226,28 +288,34 @@
   </div>
 
   <!-- Title Screen Overlay -->
-  <div id="title-screen" class="hidden fixed inset-0 z-30 flex flex-col items-center justify-center p-4 bg-gradient-to-b from-[#0b0616]/75 via-[#180c2e]/65 to-[#0b0616]/85">
+  <div id="title-screen"
+    class="hidden fixed inset-0 z-30 flex flex-col items-center justify-center p-4 bg-gradient-to-b from-[#0b0616]/75 via-[#180c2e]/65 to-[#0b0616]/85">
     <div class="pixel-box max-w-lg w-full p-6 sm:p-8 text-center flex flex-col items-center gap-4">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-200 text-xs font-semibold tracking-wider">
+      <div
+        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-200 text-xs font-semibold tracking-wider">
         <span>✦</span>
         <span>A Chronicle Across 13 Cycles</span>
         <span>✦</span>
       </div>
 
-      <h1 class="chronicle-title text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-amber-200 to-pink-300 drop-shadow">
+      <h1
+        class="chronicle-title text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-amber-200 to-pink-300 drop-shadow">
         With You Once More
       </h1>
 
       <p class="text-xs sm:text-sm text-pink-100/90 leading-relaxed max-w-md">
-        Thirteen cycles inscribed beneath silent constellations. Gather the lost fragments of memory, and let us pen the final stroke of this birthday chronicle together.
+        Thirteen cycles inscribed beneath silent constellations. Gather the lost fragments of memory, and let us pen the
+        final stroke of this birthday chronicle together.
       </p>
 
       <div class="text-xs sm:text-sm text-purple-200 bg-purple-950/70 px-4 py-1.5 rounded border border-purple-400/30">
-        Dedicated to: <span id="display-recipient" class="text-amber-300 font-extrabold">Companion of Every Era</span> 🌟
+        Dedicated to: <span id="display-recipient" class="text-amber-300 font-extrabold">Companion of Every Era</span>
+        🌟
       </div>
 
       <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full mt-2">
-        <button id="btn-start-game" class="pixel-btn w-full sm:w-auto px-7 py-3 rounded-lg text-white font-extrabold text-sm sm:text-base tracking-wide cursor-pointer">
+        <button id="btn-start-game"
+          class="pixel-btn w-full sm:w-auto px-7 py-3 rounded-lg text-white font-extrabold text-sm sm:text-base tracking-wide cursor-pointer">
           ▶ Begin Chronicle
         </button>
       </div>
@@ -259,7 +327,8 @@
   </div>
 
   <!-- Cutscene Overlay -->
-  <div id="cutscene-screen" class="hidden fixed inset-0 z-30 flex flex-col justify-between p-4 sm:p-8 pointer-events-none">
+  <div id="cutscene-screen"
+    class="hidden fixed inset-0 z-30 flex flex-col justify-between p-4 sm:p-8 pointer-events-none">
     <div class="flex items-center justify-between pointer-events-auto">
       <div class="pixel-box px-3.5 py-2 flex items-center gap-3">
         <span id="cutscene-badge" class="text-xs sm:text-sm text-amber-300 font-extrabold">
@@ -267,7 +336,8 @@
         </span>
       </div>
 
-      <button id="btn-skip-cutscene" class="pixel-box px-3 py-1.5 text-xs text-pink-200 hover:text-white cursor-pointer">
+      <button id="btn-skip-cutscene"
+        class="pixel-box px-3 py-1.5 text-xs text-pink-200 hover:text-white cursor-pointer">
         Skip ⏭
       </button>
     </div>
@@ -276,8 +346,11 @@
       <div class="flex items-center justify-between mb-2">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-pink-400 animate-ping"></span>
-          <span id="cutscene-speaker" class="text-xs sm:text-sm font-extrabold text-pink-300">Chronicle of a Shared Oath</span>
-          <span id="cutscene-beat-tag" class="text-[10px] px-2 py-0.5 rounded bg-pink-500/20 border border-pink-400/40 text-amber-200">Act I • Crossing Paths</span>
+          <span id="cutscene-speaker" class="text-xs sm:text-sm font-extrabold text-pink-300">Chronicle of a Shared
+            Oath</span>
+          <span id="cutscene-beat-tag"
+            class="text-[10px] px-2 py-0.5 rounded bg-pink-500/20 border border-pink-400/40 text-amber-200">Act I •
+            Crossing Paths</span>
         </div>
         <span id="cutscene-progress" class="text-xs text-purple-300 pixel-font-en">0 / 13</span>
       </div>
@@ -287,45 +360,53 @@
 
       <div class="flex items-center justify-between mt-4 pt-3 border-t border-pink-400/20">
         <span class="text-[11px] text-purple-300">Animated Chronicle • Press Continue when ready</span>
-        <button id="btn-next-cutscene" class="pixel-btn px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-white cursor-pointer">
+        <button id="btn-next-cutscene"
+          class="pixel-btn px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-white cursor-pointer">
           Continue ➔
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Final Birthday Celebration Overlay -->
-  <div id="birthday-screen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#090412]/80 backdrop-blur-sm overflow-y-auto">
-    <div class="pixel-box max-w-xl w-full p-6 sm:p-8 text-center flex flex-col items-center gap-4 my-auto">
-      <div class="text-3xl sm:text-4xl">🎂✨🌸</div>
-      <h2 class="chronicle-title text-xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-pink-200 to-amber-300">
-        Happy Birthday, <span id="bday-recipient-name">Companion</span>!
-      </h2>
-      <p class="text-xs text-pink-300 font-semibold">
-        All 13 Cycles Completed • The Final Stroke Is Penned
-      </p>
-
-      <div class="w-full bg-[#241236]/90 border border-pink-400/40 rounded-lg p-4 sm:p-5 text-left shadow-inner">
-        <p id="bday-final-letter" class="text-sm sm:text-base text-pink-50 leading-relaxed font-normal whitespace-pre-line">
-        </p>
-        <div class="mt-4 text-right text-xs sm:text-sm font-extrabold text-amber-300">
-          — Etched in stone and starlight, <span id="bday-sender-name">Keeper of Our Shared Chronicles</span> ✨
-        </div>
+  <!-- Final Birthday Celebration Overlay (Written in the Stars) -->
+  <div id="birthday-screen" class="hidden fixed inset-0 z-40 flex flex-col items-center justify-between p-4 sm:p-6 pointer-events-none overflow-y-auto">
+    <div class="w-full flex items-center justify-between">
+      <div id="bday-phase-badge" class="pixel-box px-3 py-1.5 text-[11px] sm:text-xs font-bold text-amber-200 tracking-wider uppercase">
+        ✦ Assembling the Chronicle Clock...
       </div>
+      <button id="btn-skip-star-finale" class="pointer-events-auto pixel-box px-3 py-1.5 text-xs text-pink-200 hover:text-white cursor-pointer">
+        Skip ⏭
+      </button>
+    </div>
 
-      <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
-        <button id="btn-replay-all" class="pixel-btn px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-white cursor-pointer">
-          ↺ Replay Chronicle
-        </button>
-        <button id="btn-share-gift-final" class="pixel-btn-gold px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-white cursor-pointer">
-          🔗 Copy Gift Link
-        </button>
-      </div>
+    <!-- Spacer for the animated Clock in the upper sky -->
+    <div class="h-32 sm:h-40 shrink-0"></div>
+
+    <!-- Star-Written Birthday Message -->
+    <div id="star-message-container" class="max-w-2xl w-full mx-auto text-center flex flex-col items-center gap-3 px-3 sm:px-6 my-auto opacity-0 transition-opacity duration-700">
+      <h2 id="star-bday-title" class="star-written-title text-xl sm:text-3xl font-extrabold min-h-[2.2rem]"></h2>
+      <p id="star-bday-letter" class="star-written-text text-sm sm:text-base leading-relaxed font-normal whitespace-pre-line min-h-[4rem]"></p>
+      <div id="star-bday-signature" class="star-written-text text-xs sm:text-sm font-extrabold text-amber-200 mt-1 min-h-[1.5rem]"></div>
+    </div>
+
+    <!-- Hidden dynamic text cache for compatibility -->
+    <span id="bday-recipient-name" class="hidden">Companion</span>
+    <span id="bday-final-letter" class="hidden"></span>
+    <span id="bday-sender-name" class="hidden">Keeper of Our Shared Chronicles</span>
+
+    <div id="bday-actions" class="hidden pointer-events-auto flex flex-wrap items-center justify-center gap-3 pb-2 pt-3">
+      <button id="btn-replay-all" class="pixel-btn px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-white cursor-pointer">
+        ↺ Replay Chronicle
+      </button>
+      <button id="btn-replay-star-finale" class="pixel-box px-4 py-2.5 text-xs sm:text-sm font-bold text-amber-200 hover:text-white cursor-pointer">
+        ✦ Replay Star Finale
+      </button>
     </div>
   </div>
 
   <!-- Stage Select Modal -->
-  <div id="stage-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+  <div id="stage-modal"
+    class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
     <div class="pixel-box max-w-lg w-full p-5 sm:p-6 flex flex-col gap-4">
       <div class="flex items-center justify-between border-b border-pink-400/30 pb-3">
         <h3 class="text-base sm:text-lg font-extrabold text-pink-200">Select Cycle (1 - 13)</h3>
@@ -337,22 +418,27 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast-msg" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pixel-box px-4 py-2 text-xs sm:text-sm font-bold text-amber-200 shadow-lg">
+  <div id="toast-msg"
+    class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pixel-box px-4 py-2 text-xs sm:text-sm font-bold text-amber-200 shadow-lg">
     Link copied to clipboard!
   </div>
 
   <!-- Mobile On-Screen Controls -->
-  <div id="mobile-controls" class="hidden fixed bottom-4 left-0 right-0 z-20 px-4 flex items-center justify-between pointer-events-none md:hidden">
+  <div id="mobile-controls"
+    class="hidden fixed bottom-4 left-0 right-0 z-20 px-4 flex items-center justify-between pointer-events-none md:hidden">
     <div class="flex items-center gap-3 pointer-events-auto">
-      <button id="ctrl-left" class="pixel-box w-14 h-14 flex items-center justify-center text-xl font-bold text-pink-200 active:bg-pink-600/40">
+      <button id="ctrl-left"
+        class="pixel-box w-14 h-14 flex items-center justify-center text-xl font-bold text-pink-200 active:bg-pink-600/40">
         ◀
       </button>
-      <button id="ctrl-right" class="pixel-box w-14 h-14 flex items-center justify-center text-xl font-bold text-pink-200 active:bg-pink-600/40">
+      <button id="ctrl-right"
+        class="pixel-box w-14 h-14 flex items-center justify-center text-xl font-bold text-pink-200 active:bg-pink-600/40">
         ▶
       </button>
     </div>
     <div class="pointer-events-auto">
-      <button id="ctrl-jump" class="pixel-btn w-16 h-16 rounded-full flex items-center justify-center text-sm font-extrabold text-white">
+      <button id="ctrl-jump"
+        class="pixel-btn w-16 h-16 rounded-full flex items-center justify-center text-sm font-extrabold text-white">
         JUMP
       </button>
     </div>
@@ -572,7 +658,7 @@
           gain.connect(this.ctx.destination);
           osc.start(now);
           osc.stop(now + duration);
-        } catch (e) {}
+        } catch (e) { }
       }
 
       sfxJump() {
@@ -612,6 +698,20 @@
         this.init();
         this.playTone(987.77, 0.22, "sine", 0.05);
         setTimeout(() => this.playTone(1318.5, 0.28, "sine", 0.045), 60);
+      }
+
+      sfxClockTick(accent = false) {
+        this.init();
+        this.playTone(accent ? 1480 : 1175, 0.045, "triangle", accent ? 0.055 : 0.038);
+        this.playTone(accent ? 260 : 210, 0.035, "sine", 0.03);
+      }
+
+      sfxClockAssemble() {
+        this.init();
+        const chord = [523.25, 659.25, 783.99, 987.77, 1318.51];
+        chord.forEach((f, idx) => {
+          setTimeout(() => this.playTone(f, 0.55, "sine", 0.065), idx * 65);
+        });
       }
     }
 
@@ -1222,44 +1322,79 @@
       const py = Math.round(y);
       const bob = Math.sin(walkCycle) * 1;
       const tailSway = Math.round(Math.sin(walkCycle * 1.1) * 1);
+      const dir = facing === 1 ? 1 : -1;
 
-      // Long Low Ponytail with Amber-Gold Tip (behind/side)
-      const tailX = facing === 1 ? px + 1 : px + 11;
-      drawPixelRect(tailX + tailSway, py + 7 + bob, 2, 6, "#291d18");
-      drawPixelRect(tailX + tailSway, py + 13 + bob, 2, 3, "#d97706");
+      // Long Flowing Ponytail with Gold Clasp & Amber-Gold Tip (behind head/back)
+      const tailBaseX = dir === 1 ? px + 1 : px + 11;
+      drawPixelRect(tailBaseX, py + 5 + bob, 2, 3, "#261914");
+      drawPixelRect(tailBaseX, py + 6 + bob, 2, 1, "#fbbf24"); // gold diamond clasp
+      drawPixelRect(tailBaseX - dir + tailSway, py + 8 + bob, 2, 5, "#261914");
+      drawPixelRect(tailBaseX - dir + tailSway, py + 13 + bob, 2, 2, "#b45309");
+      drawPixelRect(tailBaseX - dir + tailSway, py + 15 + bob, 1, 2, "#f59e0b"); // glowing amber tip
 
-      // Spiky Dark Brown Hair & Side Bangs
-      drawPixelRect(px + 2, py + 0 + bob, 10, 4, "#291d18");
-      drawPixelRect(px + 3, py - 1 + bob, 3, 2, "#3f2a21");
-      drawPixelRect(px + 7, py - 1 + bob, 4, 2, "#291d18");
-      drawPixelRect(px + (facing === 1 ? 1 : 11), py + 2 + bob, 2, 5, "#291d18");
-      // Signature Amber Side-Lock Tip
-      drawPixelRect(px + (facing === 1 ? 2 : 11), py + 6 + bob, 1, 3, "#d97706");
+      // Back Hair Volume & Spiky Crown Tufts (Zhongli's layered hair)
+      drawPixelRect(px + 2, py + 1 + bob, 10, 4, "#261914");
+      drawPixelRect(px + 3, py - 1 + bob, 8, 2, "#261914");
+      drawPixelRect(px + 5, py - 2 + bob, 3, 1, "#3f2a21"); // spiky top tuft
+      drawPixelRect(px + 8, py - 2 + bob, 2, 1, "#6b4423"); // warm crown highlight
+      drawPixelRect(px + 1, py + 2 + bob, 2, 3, "#261914"); // left spike
+      drawPixelRect(px + 11, py + 2 + bob, 2, 3, "#261914"); // right spike
+      drawPixelRect(px + 3, py + 1 + bob, 8, 1, "#573626"); // soft hair sheen
 
-      // Head & Face
+      // Face
       drawPixelRect(px + 3, py + 3 + bob, 8, 6, "#ffedd5");
-      // Forehead Bangs
-      drawPixelRect(px + 3, py + 2 + bob, 3, 2, "#291d18");
-      drawPixelRect(px + 7, py + 2 + bob, 4, 2, "#291d18");
+      // Subtle chin shadow
+      drawPixelRect(px + 4, py + 8 + bob, 6, 1, "#fed7aa");
 
-      // Golden-Amber Eyes (with subtle crimson accent)
-      const eyeX = facing === 1 ? px + 8 : px + 4;
+      // Layered Side-Swept Bangs & Amber-Tipped Side Locks
+      drawPixelRect(px + 2, py + 2 + bob, 3, 2, "#261914");
+      drawPixelRect(px + 6, py + 2 + bob, 3, 2, "#261914"); // center sweeping bang
+      drawPixelRect(px + 9, py + 2 + bob, 3, 2, "#261914");
+      drawPixelRect(px + 6 + (dir === 1 ? 1 : 0), py + 4 + bob, 1, 1, "#261914"); // pointed bang tip
+      // Side locks framing face with warm amber tips
+      drawPixelRect(px + 2, py + 4 + bob, 1, 4, "#261914");
+      drawPixelRect(px + 2, py + 7 + bob, 1, 2, "#d97706");
+      drawPixelRect(px + 11, py + 4 + bob, 1, 4, "#261914");
+      drawPixelRect(px + 11, py + 7 + bob, 1, 2, "#d97706");
+
+      // Golden Tassel Earring (visible on ear side)
+      const earX = dir === 1 ? px + 2 : px + 11;
+      drawPixelRect(earX, py + 6 + bob, 1, 1, "#fbbf24");
+      drawPixelRect(earX, py + 7 + bob, 1, 2, "#fef3c7");
+
+      // Sharp Golden-Amber Eyes (both eyes, symmetric & expressive)
       if (happy) {
-        drawPixelRect(eyeX, py + 5 + bob, 2, 1, "#d97706");
+        drawPixelRect(px + 4, py + 5 + bob, 2, 1, "#92400e");
+        drawPixelRect(px + 8, py + 5 + bob, 2, 1, "#92400e");
       } else {
-        drawPixelRect(eyeX + (facing === 1 ? -1 : 1), py + 5 + bob, 1, 1, "#b91c1c");
-        drawPixelRect(eyeX, py + 5 + bob, 2, 2, "#f59e0b");
+        const shift = dir === 1 ? 1 : 0;
+        // Dark brows
+        drawPixelRect(px + 4, py + 4 + bob, 2, 1, "#261914");
+        drawPixelRect(px + 8, py + 4 + bob, 2, 1, "#261914");
+        // Amber-gold irises with subtle crimson outer eyeliner
+        drawPixelRect(px + 4 + shift, py + 5 + bob, 1, 2, "#f59e0b");
+        drawPixelRect(px + 8 + shift, py + 5 + bob, 1, 2, "#f59e0b");
+        drawPixelRect(px + 4 + (dir === 1 ? 0 : 1), py + 6 + bob, 1, 1, "#b91c1c");
+        drawPixelRect(px + 8 + (dir === 1 ? 0 : 1), py + 6 + bob, 1, 1, "#b91c1c");
       }
 
-      // Formal Dark Coat with Gold Mandarin Collar & Diagonal Lapel Trim
-      drawPixelRect(px + 3, py + 9 + bob, 8, 6, "#0f172a");
-      drawPixelRect(px + 4, py + 8 + bob, 6, 2, "#18181b"); // high collar
-      drawPixelRect(px + 4, py + 8 + bob, 6, 1, "#fbbf24"); // gold collar trim
-      drawPixelRect(px + 6, py + 10 + bob, 3, 1, "#fbbf24"); // gold chest clasp
-      drawPixelRect(px + 4, py + 11 + bob, 1, 3, "#d97706"); // gold side trim
-      drawPixelRect(px + 9, py + 11 + bob, 1, 3, "#d97706");
+      // Formal Dark Coat with High V-Neck Gold Collar, Shoulder Accents & Geo Diamond Gem
+      drawPixelRect(px + 3, py + 9 + bob, 8, 6, "#18141c"); // obsidian coat
+      drawPixelRect(px + 2, py + 9 + bob, 1, 4, "#475569"); // left silver shoulder accent
+      drawPixelRect(px + 11, py + 9 + bob, 1, 4, "#475569"); // right silver shoulder accent
+      drawPixelRect(px + 4, py + 9 + bob, 6, 1, "#27272a"); // high collar base
+      // V-shaped gold collar trim (doesn't cover chin like a bar)
+      drawPixelRect(px + 4, py + 9 + bob, 1, 2, "#fbbf24");
+      drawPixelRect(px + 9, py + 9 + bob, 1, 2, "#fbbf24");
+      drawPixelRect(px + 5, py + 10 + bob, 1, 1, "#f59e0b");
+      drawPixelRect(px + 8, py + 10 + bob, 1, 1, "#f59e0b");
+      // Glowing Geo Diamond Brooch at chest
+      drawPixelRect(px + 6, py + 11 + bob, 2, 2, "#fde047");
+      // Coat tails & subtle gold hem
+      drawPixelRect(px + 3, py + 14 + bob, 2, 1, "#d97706");
+      drawPixelRect(px + 9, py + 14 + bob, 2, 1, "#d97706");
 
-      // Dark Trousers & Shoes
+      // Dark Trousers & Boots
       const step = Math.sin(walkCycle * 1.5) * 2;
       drawPixelRect(px + 4, py + 15, 2, 2 + (step > 0 ? -1 : 0), "#1e293b");
       drawPixelRect(px + 8, py + 15, 2, 2 + (step < 0 ? -1 : 0), "#1e293b");
@@ -1683,10 +1818,7 @@
     function advanceFromCutscene() {
       document.getElementById("cutscene-screen").classList.add("hidden");
       if (activeCutsceneIdx >= 13) {
-        gameState = "BIRTHDAY";
-        updateDynamicTexts();
-        document.getElementById("birthday-screen").classList.remove("hidden");
-        audio.sfxPortal();
+        startBirthdayFinale();
         return;
       }
 
@@ -2059,8 +2191,10 @@
         renderTrailer(now - trailerStartTime);
       } else if (gameState === "FINALE") {
         renderFinale();
-      } else if (gameState === "TITLE" || gameState === "BIRTHDAY") {
+      } else if (gameState === "TITLE") {
         renderTitleBackdrop();
+      } else if (gameState === "BIRTHDAY") {
+        renderBirthdayFinale(now);
       } else if (gameState === "CUTSCENE") {
         const elapsed = now - cutsceneStartTime;
         const cycleElapsed = elapsed % CUTSCENE_DURATION_MS;
@@ -2085,6 +2219,443 @@
 
       ctx.restore();
       requestAnimationFrame(gameLoop);
+    }
+
+    // ============================================================================
+    // 8C. CLOCK ASSEMBLY, TICKING & BIRTHDAY MESSAGE IN THE STARS
+    // ============================================================================
+    let birthdayFinaleStartTime = 0;
+    let clockAssembleSoundPlayed = false;
+    let clockLastTickStep = -1;
+    let starWriteState = {
+      titleText: "",
+      letterText: "",
+      sigText: "",
+      titleIdx: 0,
+      letterIdx: 0,
+      sigIdx: 0,
+      lastCharTime: 0,
+      completed: false
+    };
+
+    const CLOCK_PIECES = [
+      { type: "bezelArc", startAngle: 0, endAngle: Math.PI * 0.5, sx: -165, sy: -75, rot: -1.8, delay: 0.00, color: "#fde047" },
+      { type: "bezelArc", startAngle: Math.PI * 0.5, endAngle: Math.PI, sx: 165, sy: -65, rot: 2.1, delay: 0.05, color: "#f59e0b" },
+      { type: "bezelArc", startAngle: Math.PI, endAngle: Math.PI * 1.5, sx: -155, sy: 78, rot: 1.5, delay: 0.10, color: "#fde047" },
+      { type: "bezelArc", startAngle: Math.PI * 1.5, endAngle: Math.PI * 2, sx: 160, sy: 72, rot: -2.0, delay: 0.15, color: "#f59e0b" },
+      { type: "dialHalf", side: -1, sx: -120, sy: -25, rot: -1.3, delay: 0.20, color: "#67e8f9" },
+      { type: "dialHalf", side: 1, sx: 125, sy: 25, rot: 1.4, delay: 0.24, color: "#f472b6" },
+      { type: "gear", ox: -9, oy: -7, r: 7, teeth: 8, sx: -95, sy: -90, rot: 3.1, delay: 0.28, color: "#fbbf24" },
+      { type: "gear", ox: 9, oy: -7, r: 6, teeth: 7, sx: 105, sy: -88, rot: -2.9, delay: 0.32, color: "#f472b6" },
+      { type: "gear", ox: 0, oy: 9, r: 8, teeth: 9, sx: -88, sy: 92, rot: 2.4, delay: 0.36, color: "#a855f7" },
+      { type: "markers", sx: 0, sy: -108, rot: 1.9, delay: 0.40, color: "#fef08a" },
+      { type: "pendulum", sx: 85, sy: 100, rot: -1.1, delay: 0.44, color: "#fde047" },
+      { type: "hourHand", sx: -135, sy: 12, rot: -2.5, delay: 0.48, color: "#fef9c3" },
+      { type: "minuteHand", sx: 138, sy: -15, rot: 2.8, delay: 0.52, color: "#f9a8d4" },
+      { type: "coreJewel", sx: 0, sy: 112, rot: 3.6, delay: 0.56, color: "#fde047" }
+    ];
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+    }
+
+    function easeInOutCubic(t) {
+      const c = Math.max(0, Math.min(1, t));
+      return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+    }
+
+    function drawClockGear(x, y, radius, teeth, rot, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = "rgba(251, 191, 36, 0.16)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.68, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      for (let i = 0; i < teeth; i++) {
+        const a = (Math.PI * 2 * i) / teeth;
+        const tx = Math.cos(a) * radius;
+        const ty = Math.sin(a) * radius;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (radius * 0.65), Math.sin(a) * (radius * 0.65));
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+      }
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(0, 0, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawClockPiece(piece, x, y, rot, scale, tickAngle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.scale(scale, scale);
+
+      if (piece.type === "bezelArc") {
+        ctx.strokeStyle = piece.color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 29, piece.startAngle, piece.endAngle);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(254, 240, 138, 0.45)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, 32.5, piece.startAngle + 0.08, piece.endAngle - 0.08);
+        ctx.stroke();
+      } else if (piece.type === "dialHalf") {
+        const startA = piece.side < 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+        const endA = piece.side < 0 ? Math.PI * 1.5 : Math.PI * 0.5;
+        ctx.fillStyle = "rgba(30, 14, 58, 0.65)";
+        ctx.strokeStyle = piece.color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 24, startA, endA);
+        ctx.stroke();
+        ctx.fill();
+      } else if (piece.type === "gear") {
+        drawClockGear(piece.ox, piece.oy, piece.r, piece.teeth, tickAngle, piece.color);
+      } else if (piece.type === "markers") {
+        for (let i = 0; i < 12; i++) {
+          const a = (Math.PI * 2 * i) / 12 - Math.PI / 2;
+          const mx = Math.cos(a) * 21;
+          const my = Math.sin(a) * 21;
+          ctx.fillStyle = i % 3 === 0 ? "#fde047" : "#f9a8d4";
+          ctx.fillRect(mx - 0.8, my - 0.8, i % 3 === 0 ? 2 : 1.4, i % 3 === 0 ? 2 : 1.4);
+        }
+      } else if (piece.type === "pendulum") {
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 29);
+        ctx.lineTo(0, 44);
+        ctx.stroke();
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.moveTo(0, 42);
+        ctx.lineTo(4, 46);
+        ctx.lineTo(0, 50);
+        ctx.lineTo(-4, 46);
+        ctx.closePath();
+        ctx.fill();
+      } else if (piece.type === "hourHand") {
+        ctx.strokeStyle = piece.color;
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 2);
+        ctx.lineTo(0, -13);
+        ctx.stroke();
+      } else if (piece.type === "minuteHand") {
+        ctx.strokeStyle = piece.color;
+        ctx.lineWidth = 1.4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 3);
+        ctx.lineTo(0, -19);
+        ctx.stroke();
+      } else if (piece.type === "coreJewel") {
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-0.7, -0.7, 1.4, 1.4);
+      }
+      ctx.restore();
+    }
+
+    function startBirthdayFinale() {
+      gameState = "BIRTHDAY";
+      updateDynamicTexts();
+      birthdayFinaleStartTime = performance.now();
+      clockAssembleSoundPlayed = false;
+      clockLastTickStep = -1;
+
+      starWriteState = {
+        titleText: `Happy Birthday, ${storyData.recipient}!`,
+        letterText: storyData.finalLetter,
+        sigText: `— Etched in stone and starlight, ${storyData.sender} ✨`,
+        titleIdx: 0,
+        letterIdx: 0,
+        sigIdx: 0,
+        lastCharTime: 0,
+        completed: false
+      };
+
+      document.getElementById("title-screen").classList.add("hidden");
+      document.getElementById("hud-overlay").classList.add("hidden");
+      document.getElementById("mobile-controls").classList.add("hidden");
+      document.getElementById("star-bday-title").textContent = "";
+      document.getElementById("star-bday-letter").textContent = "";
+      document.getElementById("star-bday-signature").textContent = "";
+      document.getElementById("star-message-container").classList.add("opacity-0");
+      document.getElementById("bday-actions").classList.add("hidden");
+      document.getElementById("btn-skip-star-finale").classList.remove("hidden");
+      document.getElementById("bday-phase-badge").textContent = "✦ Assembling the Chronicle Clock...";
+      document.getElementById("birthday-screen").classList.remove("hidden");
+    }
+
+    function skipBirthdayFinale() {
+      if (gameState !== "BIRTHDAY") return;
+      const now = performance.now();
+      if (now - birthdayFinaleStartTime < 8600) {
+        birthdayFinaleStartTime = now - 8600;
+        clockAssembleSoundPlayed = true;
+      }
+      starWriteState.titleIdx = starWriteState.titleText.length;
+      starWriteState.letterIdx = starWriteState.letterText.length;
+      starWriteState.sigIdx = starWriteState.sigText.length;
+      starWriteState.completed = true;
+
+      document.getElementById("star-message-container").classList.remove("opacity-0");
+      document.getElementById("star-bday-title").textContent = starWriteState.titleText;
+      document.getElementById("star-bday-letter").textContent = starWriteState.letterText;
+      document.getElementById("star-bday-signature").textContent = starWriteState.sigText;
+      document.getElementById("bday-phase-badge").textContent = "✦ Written in the Stars";
+      document.getElementById("btn-skip-star-finale").classList.add("hidden");
+      document.getElementById("bday-actions").classList.remove("hidden");
+      audio.sfxPortal();
+    }
+
+    function renderBirthdayFinale(now) {
+      const elapsed = now - birthdayFinaleStartTime;
+      const cx = logicalWidth / 2;
+
+      // Deep Starry Night Sky
+      ctx.fillStyle = getSkyGradient("#05020d", "#1c0938");
+      ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+
+      // Soft Nebula Glow
+      const neb = ctx.createRadialGradient(cx, logicalHeight * 0.35, 10, cx, logicalHeight * 0.35, 190);
+      neb.addColorStop(0, "rgba(168, 85, 247, 0.16)");
+      neb.addColorStop(0.55, "rgba(244, 114, 182, 0.08)");
+      neb.addColorStop(1, "rgba(5, 2, 13, 0)");
+      ctx.fillStyle = neb;
+      ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+
+      // Twinkling Starfield
+      stars.forEach((s) => {
+        const sx = (s.x + frameTick * 0.04) % logicalWidth;
+        const alpha = 0.3 + 0.7 * Math.abs(Math.sin(frameTick * 0.045 + s.twinkle));
+        ctx.fillStyle = `rgba(255, 250, 230, ${alpha})`;
+        ctx.fillRect(Math.round(sx), Math.round(s.y), s.size, s.size);
+      });
+
+      // Subtle Constellation Lines & Shooting Stars in Phase 3
+      if (elapsed >= 8600) {
+        ctx.strokeStyle = "rgba(254, 240, 138, 0.14)";
+        ctx.lineWidth = 0.7;
+        for (let i = 0; i < stars.length - 1; i += 4) {
+          const a = stars[i];
+          const b = stars[(i + 1) % stars.length];
+          const ax = (a.x + frameTick * 0.04) % logicalWidth;
+          const bx = (b.x + frameTick * 0.04) % logicalWidth;
+          if (Math.hypot(ax - bx, a.y - b.y) < 75) {
+            ctx.beginPath();
+            ctx.moveTo(ax, a.y);
+            ctx.lineTo(bx, b.y);
+            ctx.stroke();
+          }
+        }
+
+        // Periodic shooting star
+        const shootCycle = ((elapsed - 8600) % 3400) / 3400;
+        if (shootCycle < 0.35) {
+          const p = shootCycle / 0.35;
+          const sx = logicalWidth * (0.1 + p * 0.8);
+          const sy = 28 + Math.sin(p * Math.PI) * 35 + p * 40;
+          ctx.strokeStyle = `rgba(254, 240, 138, ${1 - p})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx - 24, sy - 9);
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(sx - 1, sy - 1, 2, 2);
+        }
+      }
+
+      // Compute Clock Position & Scale across phases
+      let clockY = logicalHeight * 0.43;
+      let clockScale = 1.05;
+      if (elapsed >= 7000) {
+        const liftT = easeInOutCubic((elapsed - 7000) / 1600);
+        clockY = logicalHeight * (0.43 - liftT * 0.21);
+        clockScale = 1.05 - liftT * 0.36;
+      }
+
+      // Phase 1: Assembling the Clock Pieces (0 - 4400ms)
+      if (elapsed < 4400) {
+        const badge = document.getElementById("bday-phase-badge");
+        if (badge.textContent !== "✦ Assembling the Chronicle Clock...") {
+          badge.textContent = "✦ Assembling the Chronicle Clock...";
+        }
+
+        CLOCK_PIECES.forEach((piece) => {
+          const localT = (elapsed - piece.delay * 2400) / 2600;
+          const eased = easeOutCubic(localT);
+          const px = cx + piece.sx * (1 - eased);
+          const py = clockY + piece.sy * (1 - eased);
+          const prot = piece.rot * (1 - eased);
+
+          if (eased < 0.98) {
+            ctx.strokeStyle = `rgba(253, 224, 71, ${0.22 * (1 - eased)})`;
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(cx, clockY);
+            ctx.stroke();
+          }
+
+          drawClockPiece(piece, px, py, prot, clockScale, 0);
+        });
+
+        if (elapsed >= 4050 && !clockAssembleSoundPlayed) {
+          clockAssembleSoundPlayed = true;
+          screenFlash = 0.32;
+          audio.sfxClockAssemble();
+          spawnSparkles(cx, clockY, "#fde047", 28);
+          spawnSparkles(cx, clockY, "#f472b6", 18);
+        }
+      } else {
+        // Phase 2 & 3: Clock Assembled, Ticking & Moving!
+        const tickElapsed = elapsed - 4400;
+        const tickInterval = 650;
+        const tickStep = Math.floor(tickElapsed / tickInterval);
+        const tickFrac = (tickElapsed % tickInterval) / tickInterval;
+
+        if (tickStep > clockLastTickStep) {
+          clockLastTickStep = tickStep;
+          if (elapsed < 12000 || tickStep % 2 === 0) {
+            audio.sfxClockTick(tickStep % 4 === 0);
+          }
+          const tipAngle = (tickStep * Math.PI) / 30 - Math.PI / 2;
+          spawnSparkles(
+            cx + Math.cos(tipAngle) * 19 * clockScale,
+            clockY + Math.sin(tipAngle) * 19 * clockScale,
+            "#fde047",
+            4
+          );
+        }
+
+        // Subtle pulse ring on each tick
+        if (tickFrac < 0.45) {
+          const ringR = (28 + tickFrac * 30) * clockScale;
+          ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - tickFrac / 0.45) * 0.35})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(cx, clockY, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Outer rotating celestial ring with 13 star nodes
+        ctx.save();
+        ctx.translate(cx, clockY);
+        ctx.scale(clockScale, clockScale);
+        ctx.rotate(tickElapsed * 0.00035);
+        ctx.strokeStyle = "rgba(244, 114, 182, 0.35)";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, 36, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 13; i++) {
+          const a = (Math.PI * 2 * i) / 13;
+          ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#f9a8d4";
+          ctx.fillRect(Math.cos(a) * 36 - 1, Math.sin(a) * 36 - 1, 2, 2);
+        }
+        ctx.restore();
+
+        // Crisp stepped tick angle with slight mechanical recoil
+        const bounce = tickFrac < 0.14 ? Math.sin((tickFrac / 0.14) * Math.PI) * 0.04 : 0;
+        const minuteAngle = (tickStep * Math.PI) / 30 + bounce;
+        const hourAngle = minuteAngle / 12 + Math.PI * 0.18;
+        const gearSpin = tickElapsed * 0.0018;
+        const pendulumSwing = Math.sin(tickElapsed * 0.0048) * 0.24;
+
+        CLOCK_PIECES.forEach((piece) => {
+          let rot = 0;
+          let spin = 0;
+          if (piece.type === "minuteHand") rot = minuteAngle;
+          else if (piece.type === "hourHand") rot = hourAngle;
+          else if (piece.type === "pendulum") rot = pendulumSwing;
+          else if (piece.type === "gear") spin = piece.ox < 0 ? gearSpin : -gearSpin * 1.15;
+          drawClockPiece(piece, cx, clockY, rot, clockScale, spin);
+        });
+
+        if (elapsed < 8600) {
+          const badge = document.getElementById("bday-phase-badge");
+          if (badge.textContent !== "✦ Time Awakens...") {
+            badge.textContent = "✦ Time Awakens...";
+          }
+        }
+      }
+
+      // Phase 3: Write Birthday Message in the Stars (8600ms+)
+      if (elapsed >= 8600) {
+        const container = document.getElementById("star-message-container");
+        if (container.classList.contains("opacity-0")) {
+          container.classList.remove("opacity-0");
+          document.getElementById("bday-phase-badge").textContent = "✦ Written in the Stars";
+        }
+
+        if (!starWriteState.completed && now - starWriteState.lastCharTime >= 28) {
+          starWriteState.lastCharTime = now;
+          const titleEl = document.getElementById("star-bday-title");
+          const letterEl = document.getElementById("star-bday-letter");
+          const sigEl = document.getElementById("star-bday-signature");
+
+          const setStarTyping = (el, textSlice) => {
+            const cursor = document.createElement("span");
+            cursor.className = "star-cursor";
+            cursor.textContent = "✦";
+            el.replaceChildren(document.createTextNode(textSlice), cursor);
+          };
+
+          if (starWriteState.titleIdx < starWriteState.titleText.length) {
+            starWriteState.titleIdx++;
+            setStarTyping(titleEl, starWriteState.titleText.slice(0, starWriteState.titleIdx));
+            if (starWriteState.titleIdx % 3 === 0) {
+              spawnSparkles(cx + (Math.random() - 0.5) * 160, logicalHeight * 0.46, "#fde047", 2);
+            }
+          } else if (starWriteState.letterIdx < starWriteState.letterText.length) {
+            titleEl.textContent = starWriteState.titleText;
+            starWriteState.letterIdx++;
+            setStarTyping(letterEl, starWriteState.letterText.slice(0, starWriteState.letterIdx));
+            if (starWriteState.letterIdx % 4 === 0) {
+              spawnSparkles(cx + (Math.random() - 0.5) * 220, logicalHeight * (0.55 + Math.random() * 0.2), "#f9a8d4", 2);
+            }
+          } else if (starWriteState.sigIdx < starWriteState.sigText.length) {
+            letterEl.textContent = starWriteState.letterText;
+            starWriteState.sigIdx++;
+            setStarTyping(sigEl, starWriteState.sigText.slice(0, starWriteState.sigIdx));
+            if (starWriteState.sigIdx % 3 === 0) {
+              spawnSparkles(cx + (Math.random() - 0.5) * 140, logicalHeight * 0.8, "#fde047", 2);
+            }
+          } else {
+            sigEl.textContent = starWriteState.sigText;
+            starWriteState.completed = true;
+            document.getElementById("btn-skip-star-finale").classList.add("hidden");
+            document.getElementById("bday-actions").classList.remove("hidden");
+            spawnSparkles(cx, logicalHeight * 0.55, "#fde047", 24);
+            audio.sfxPortal();
+          }
+        }
+      }
+
+      // Render Sparkles on top of the Starry Sky & Clock
+      sparkles.forEach((sp) => {
+        ctx.fillStyle = sp.color;
+        ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+        ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.size, sp.size);
+      });
+      ctx.globalAlpha = 1;
     }
 
     // ============================================================================
@@ -2434,8 +3005,12 @@
       startCutscene(0);
     });
 
-    document.getElementById("btn-share-gift-final").addEventListener("click", () => {
-      copyShareableLink();
+    document.getElementById("btn-replay-star-finale").addEventListener("click", () => {
+      startBirthdayFinale();
+    });
+
+    document.getElementById("btn-skip-star-finale").addEventListener("click", () => {
+      skipBirthdayFinale();
     });
 
     document.getElementById("btn-audio-toggle").addEventListener("click", () => {
@@ -2462,4 +3037,5 @@
     });
   </script>
 </body>
+
 </html>
